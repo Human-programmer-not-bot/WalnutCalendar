@@ -1,0 +1,48 @@
+name: Build macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test
+        run: swift test
+
+      - name: Build and verify app archive
+        env:
+          CODE_SIGN_IDENTITY: "-"
+        run: |
+          ./scripts/package.sh
+          ditto -x -k "dist/胡桃日历.zip" "$RUNNER_TEMP/verify"
+          app="$RUNNER_TEMP/verify/胡桃日历.app"
+          codesign --verify --deep --strict "$app"
+          test -x "$app/Contents/MacOS/WalnutCalendar"
+          test -s "$app/Contents/Resources/AppIcon.icns"
+          test -s "$app/Contents/Resources/WalnutCalendar_WalnutCalendar.bundle/Contents/Resources/Walnut.png"
+          mv "dist/胡桃日历.zip" dist/WalnutCalendar-macOS-arm64.zip
+
+      - name: Upload macOS app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/WalnutCalendar-macOS-arm64.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

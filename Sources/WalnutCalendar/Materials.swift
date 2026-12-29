@@ -29,7 +29,13 @@ extension Tag {
 }
 
 struct Walnut: View {
-    private static let grain = NSImage(contentsOf: Bundle.module.url(forResource: "Walnut", withExtension: "png")!)!
+    private static let grain: NSImage = {
+        // Native SwiftPM's Bundle.module only searches the executable's build directory
+        // and the app root. Prefer the bundle embedded in Contents/Resources.
+        let packaged = Bundle.main.url(forResource: "WalnutCalendar_WalnutCalendar", withExtension: "bundle")
+        let resources = packaged.flatMap(Bundle.init(url:)) ?? Bundle.module
+        return NSImage(contentsOf: resources.url(forResource: "Walnut", withExtension: "png")!)!
+    }()
     var body: some View {
         Image(nsImage: Self.grain).resizable()
             .overlay(LinearGradient(colors: [.white.opacity(0.07), .clear, .black.opacity(0.14)],

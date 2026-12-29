@@ -13,7 +13,20 @@ app="$output/胡桃日历.app"
 contents="$app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 cp "$bin/WalnutCalendar" "$contents/MacOS/"
-ditto "$bin/WalnutCalendar_WalnutCalendar.bundle" "$contents/Resources/WalnutCalendar_WalnutCalendar.bundle"
+bundle=WalnutCalendar_WalnutCalendar.bundle
+target="$contents/Resources/$bundle"
+if [[ -d "$bin/$bundle/Contents" ]]; then
+    ditto "$bin/$bundle" "$target"
+else
+    # Native SwiftPM produces a flat directory. Use a macOS bundle in both builds.
+    mkdir -p "$target/Contents/Resources"
+    ditto "$bin/$bundle" "$target/Contents/Resources"
+    plist="$target/Contents/Info.plist"
+    plutil -create xml1 "$plist"
+    plutil -insert CFBundleIdentifier -string local.walnut.calendar.resources "$plist"
+    plutil -insert CFBundlePackageType -string BNDL "$plist"
+fi
+test -s "$target/Contents/Resources/Walnut.png"
 cp scripts/Info.plist "$contents/Info.plist"
 swift scripts/Icon.swift
 iconutil -c icns .build/AppIcon.iconset -o "$contents/Resources/AppIcon.icns"

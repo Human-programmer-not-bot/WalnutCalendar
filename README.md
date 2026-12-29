@@ -1,12 +1,14 @@
 # 胡桃日历
 
+[下载最新版本（Apple 芯片 Mac）](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases/latest/download/WalnutCalendar-macOS-arm64.zip) · [历史版本和 SHA-256 校验文件](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases)
+
 macOS 14 及以上版本可用的 SwiftUI 月历。视觉参考为 [胡桃木极简版](design/walnut-calendar-v3.png)。[胡桃木底纹](Sources/WalnutCalendar/Resources/Walnut.png) 由内置 image_gen 按[提示词](design/wood-prompt.txt)生成。纸面、漆面日期和叠页效果由 SwiftUI 绘制。
 
 ## 使用
 
 朱红色圆钮只标记今天，并且只在今天所属的月份出现。翻到其他月份时，侧栏默认显示全月安排。单击日期可用细圈选中并查看当日安排。未选中日期时，新建日程默认从所浏览月份的第一天开始，可在编辑窗口修改。
 
-打开 `dist/胡桃日历.app`，也可以将它拖入「应用程序」。单击日期查看当日安排，右键日期可新建日程或编辑已有项目。点顶部年月能跳转到指定日期。点击右侧日程查看备注、更改时间、选择标记颜色或删除。
+将下载的 ZIP 解压，把「胡桃日历」拖入「应用程序」。本地编译时可直接打开 `dist/胡桃日历.app`。单击日期查看当日安排，右键日期可新建日程或编辑已有项目。点顶部年月能跳转到指定日期。点击右侧日程查看备注、更改时间、选择标记颜色或删除。
 
 在月历纸面上用触控板双指滑动，或按住鼠标左键拖动。向左或向上翻到下个月，向右或向下翻到上个月。鼠标滚轮也能翻月。右侧日程列表可独立滚动。
 
@@ -40,7 +42,9 @@ macOS 14 及以上版本可用的 SwiftUI 月历。视觉参考为 [胡桃木极
 
 向 `main` 推送或提交以它为目标的拉取请求时，[Build macOS](https://github.com/Human-programmer-not-bot/WalnutCalendar/actions/workflows/macos.yml) 会运行测试、构建 Apple 芯片版本并检查 ZIP 内的应用签名与资源。也可以在工作流页面点击 **Run workflow** 手动构建。
 
-在成功运行的 **Artifacts** 区域下载 `WalnutCalendar-macOS-arm64.zip`，保留期为 14 天。云端构建使用临时签名，未经 Apple 公证。用它覆盖本机开发证书签名的版本可能需要重新授权日历。
+从 [Releases](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases) 下载发布包和配套的 `.sha256` 文件，在下载目录中运行 `shasum -a 256 -c WalnutCalendar-macOS-arm64.zip.sha256` 可验证文件完整性。Actions 页面中的临时构建产物保留 14 天，发布包不受此限制。
+
+云端构建使用临时签名，未经 Apple 公证。用它覆盖本机开发证书签名的版本可能需要重新授权日历。
 
 ### 本机构建
 

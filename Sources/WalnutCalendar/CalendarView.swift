@@ -1,0 +1,144 @@
+import SwiftUI
+import EventKit
+import Combine
+
+struct CalendarView: View {
+    @ObservedObject var model: CalendarModel
+    @State private var today = Date()
+    private let calendar = Calendar.gregorian
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let scale = min(1.08, max(0.58, min(width / 1456, proxy.size.height / 927)))
+            ZStack {
+                Walnut()
+                VStack(spacing: 0) {
+                    header(scale)
+                    HStack(spacing: 0) {
+                        TurningMonth(model: model, scale: scale, today: today)
+                            .padding(.leading, 20 * scale)
+                            .padding(.trailing, model.sidebar ? 0 : 20 * scale)
+                        if model.sidebar {
+                            AgendaView(model: model, scale: scale)
+                                .frame(width: max(254, width * 0.305))
+                        }
+                    }
+                    .padding(.top, 20 * scale)
+                    .padding(.bottom, 36 * scale)
+                }
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.cream.opacity(0.5), .clear, .black.opacity(0.5)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+        .ignoresSafeArea()
+        .frame(minWidth: 820, minHeight: 545)
+        .sheet(item: $model.editing) { appointment in
+            Editor(model: model, draft: appointment)
+        }
+        .sheet(isPresented: $model.search) { SearchView(model: model) }
+        .sheet(isPresented: $model.showSources) { CalendarSourcesView(model: model) }
+        .task(id: model.page.month) { await model.reload() }
+        .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)
+            .merge(with: NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
+            .debounce(for: .milliseconds(350), scheduler: RunLoop.main)) { _ in
+                Task { await model.reload() }
+            }
+        .alert("日程存储异常", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
+            Button("好") { model.error = nil }
+        } message: { Text(model.error ?? "") }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            let now = Date()
+            if let selected = model.page.selected, calendar.isDate(selected, inSameDayAs: today) {
+                model.select(now)
+            } else if model.page.selected == nil {
+                model.show(CalendarPage(browsing: model.page.month, today: now))
+            }
+            today = now
+        }
+    }
+
+    private func header(_ scale: CGFloat) -> some View {
+        let size = max(17, 26 * scale)
+        let year = calendar.component(.year, from: model.page.month)
+        let month = calendar.component(.month, from: model.page.month)
+        return ZStack {
+            WindowDragArea()
+            HStack(spacing: 20 * scale) {
+                Button { model.moveMonth(-1) } label: { Image(systemName: "chevron.left") }.help("上个月")
+                Button { model.jump.toggle() } label: {
+                    Text(verbatim: "\(year)年\(month)月").font(.song(42 * scale))
+                        .frame(width: 216 * scale)
+                }
+                .help("跳转到日期")
+                .popover(isPresented: $model.jump) { DateJump(model: model) }
+                Button { model.moveMonth(1) } label: { Image(systemName: "chevron.right") }.help("下个月")
+            }
+            HStack(spacing: 20 * scale) {
+                Button { model.sidebar.toggle() } label: { Image(systemName: "sidebar.right") }.help("显示或隐藏日程栏")
+                Button { model.showSources = true } label: {
+                    Image(systemName: model.syncError == nil ? "calendar.badge.clock" : "exclamationmark.triangle")
+                }.accessibilityLabel("日历来源与同步").help(model.syncError ?? "日历来源与同步 ⌘,")
+                Spacer()
+                Button { model.select(Date()) } label: {
+                    Text("今天").font(.song(size)).padding(.horizontal, 13 * scale).padding(.vertical, 3)
+                        .background(.black.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(.black.opacity(0.55), lineWidth: 1))
+                }
+                .help("回到今天 ⌘T")
+                Button { model.search = true } label: { Image(systemName: "magnifyingglass") }.help("搜索日程 ⌘F")
+                Button { model.add() } label: { Image(systemName: "plus") }.help("新建日程 ⌘N")
+            }
+            .padding(.horizontal, 26 * scale)
+        }
+        .font(.system(size: size, weight: .medium))
+        .foregroundStyle(Color.cream)
+        .buttonStyle(WoodButton())
+        .frame(height: max(62, 71 * scale))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(.black.opacity(0.42)).frame(height: 1)
+                .shadow(color: .gold.opacity(0.75), radius: 0.3, y: 1)
+        }
+    }
+
+
+}
+
+struct WoodButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.padding(5).contentShape(Rectangle())
+            .shadow(color: .black.opacity(0.76), radius: 0.8, y: 1)
+            .opacity(configuration.isPressed ? 0.64 : 1)
+            .offset(y: configuration.isPressed ? 1 : 0)
+    }
+}
+
+private struct WindowDragArea: NSViewRepresentable {
+    class Handle: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            hideControls(nil)
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didExitFullScreenNotification] {
+                NotificationCenter.default.addObserver(self, selector: #selector(hideControls(_:)),
+                                                       name: name, object: window)
+            }
+        }
+
+        @objc private func hideControls(_ notification: Notification?) {
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window?.standardWindowButton(button)?.isHidden = true
+            }
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 { window?.performZoom(nil) }
+            else { window?.performDrag(with: event) }
+        }
+    }
+    func makeNSView(context: Context) -> Handle { Handle() }
+    func updateNSView(_ view: Handle, context: Context) {}
+}

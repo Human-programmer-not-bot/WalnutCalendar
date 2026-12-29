@@ -1,0 +1,5 @@
+.build/
+.swiftpm/
+dist/
+design/calendar-icons-E-H.zip
+.DS_Store

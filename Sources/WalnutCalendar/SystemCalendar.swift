@@ -1,0 +1,170 @@
+import EventKit
+import Foundation
+
+struct CalendarSource: Identifiable, Equatable {
+    var id: String
+    var name: String
+    var writable: Bool
+    var subscribed: Bool
+}
+
+struct CalendarPreferences: Codable, Equatable {
+    var connected = false
+    var visible: Set<String> = []
+    var holidays = ""
+    var destination = ""
+
+    mutating func setVisible(_ id: String, _ shown: Bool) {
+        if shown && id != holidays { visible.insert(id) }
+        else {
+            visible.remove(id)
+            if destination == id { destination = "" }
+        }
+    }
+
+    mutating func setHolidays(_ id: String) {
+        holidays = id
+        setVisible(id, false)
+    }
+}
+
+struct SystemOrigin: Equatable {
+    let calendarID: String
+    let calendarName: String
+    let identifier: String
+    let modified: Date?
+    let allDay: Bool
+    let editable: Bool
+}
+
+struct CalendarSnapshot {
+    var sources: [CalendarSource] = []
+    var events: [Appointment] = []
+    var holidays: [Date: [String]] = [:]
+
+    mutating func include(_ event: Appointment, asHoliday: Bool, within range: DateInterval) {
+        guard asHoliday else {
+            events.append(event)
+            return
+        }
+        let calendar = Calendar.gregorian
+        var day = calendar.startOfDay(for: max(range.start, event.start))
+        let end = min(range.end, event.end)
+        while day < end {
+            if !holidays[day, default: []].contains(event.title) {
+                holidays[day, default: []].append(event.title)
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+    }
+}
+
+enum CalendarFailure: LocalizedError {
+    case denied, unavailable, changed
+    var errorDescription: String? {
+        switch self {
+        case .denied: return "请在系统设置的「隐私与安全性 → 日历」中允许胡桃日历完全访问。"
+        case .unavailable: return "该日历已不可写或不可用，请刷新日历来源。"
+        case .changed: return "这项日程已在其他设备变更或删除，请关闭编辑窗口并刷新后重试。"
+        }
+    }
+}
+
+protocol CalendarService: Sendable {
+    func request() async throws -> Bool
+    func load(_ preferences: CalendarPreferences, range: DateInterval) async throws -> CalendarSnapshot
+    func save(_ draft: Appointment, to id: String) async throws
+    func delete(_ event: Appointment) async throws
+}
+
+// EventKit objects stay on this actor. Only value snapshots reach the UI.
+actor SystemCalendar: CalendarService {
+    private lazy var store = EKEventStore()
+
+    func request() async throws -> Bool {
+        if EKEventStore.authorizationStatus(for: .event) == .fullAccess { return true }
+        guard Bundle.main.object(forInfoDictionaryKey: "NSCalendarsFullAccessUsageDescription") != nil else {
+            throw CalendarFailure.unavailable
+        }
+        return try await store.requestFullAccessToEvents()
+    }
+
+    private func checkAccess() throws {
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
+            throw CalendarFailure.denied
+        }
+    }
+
+    private func descriptor(_ calendar: EKCalendar) -> CalendarSource {
+        let title = calendar.title
+        let name = calendar.source.map { "\($0.title) · \(title)" } ?? title
+        return CalendarSource(id: calendar.calendarIdentifier, name: name,
+                              writable: calendar.allowsContentModifications && !calendar.isSubscribed,
+                              subscribed: calendar.isSubscribed)
+    }
+
+    private func editable(_ event: EKEvent) -> Bool {
+        descriptor(event.calendar).writable && !event.isAllDay && !event.hasRecurrenceRules &&
+            !event.isDetached && !event.hasAttendees && event.organizer == nil
+    }
+
+    func load(_ preferences: CalendarPreferences, range: DateInterval) throws -> CalendarSnapshot {
+        try checkAccess()
+        let calendars = store.calendars(for: .event)
+        var result = CalendarSnapshot(sources: calendars.map(descriptor).sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        })
+        let requested = calendars.filter {
+            preferences.visible.contains($0.calendarIdentifier) || preferences.holidays == $0.calendarIdentifier
+        }
+        guard !requested.isEmpty else { return result }
+        let predicate = store.predicateForEvents(withStart: range.start, end: range.end, calendars: requested)
+        for item in store.events(matching: predicate) {
+            guard item.status != .canceled, let calendar = item.calendar,
+                  let start = item.startDate, let end = item.endDate else { continue }
+            let source = descriptor(calendar)
+            let origin = SystemOrigin(calendarID: source.id, calendarName: source.name,
+                                      identifier: item.eventIdentifier ?? "", modified: item.lastModifiedDate,
+                                      allDay: item.isAllDay, editable: editable(item) && item.eventIdentifier != nil)
+            let event = Appointment(title: item.title ?? "无标题", start: start,
+                                    end: max(end, start.addingTimeInterval(1)),
+                                    tag: source.subscribed ? .moss : .blue, notes: item.notes ?? "", origin: origin)
+            result.include(event, asHoliday: preferences.holidays == source.id, within: range)
+        }
+        return result
+    }
+
+    private func original(_ origin: SystemOrigin) throws -> EKEvent {
+        guard origin.editable, let event = store.event(withIdentifier: origin.identifier),
+              event.calendar?.calendarIdentifier == origin.calendarID, editable(event),
+              event.lastModifiedDate == origin.modified else { throw CalendarFailure.changed }
+        return event
+    }
+
+    func save(_ draft: Appointment, to id: String) throws {
+        try checkAccess()
+        guard let calendar = store.calendar(withIdentifier: id), descriptor(calendar).writable else {
+            throw CalendarFailure.unavailable
+        }
+        let event: EKEvent
+        if let origin = draft.origin {
+            guard origin.calendarID == id else { throw CalendarFailure.unavailable }
+            event = try original(origin)
+        } else {
+            event = EKEvent(eventStore: store)
+            event.calendar = calendar
+        }
+        event.title = draft.title
+        event.startDate = draft.start
+        event.endDate = draft.end
+        event.notes = draft.notes
+        try store.save(event, span: .thisEvent, commit: true)
+    }
+
+    func delete(_ event: Appointment) throws {
+        try checkAccess()
+        guard let origin = event.origin else { throw CalendarFailure.unavailable }
+        try store.remove(try original(origin), span: .thisEvent, commit: true)
+    }
+}

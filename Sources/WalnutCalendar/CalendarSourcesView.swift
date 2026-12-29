@@ -27,8 +27,14 @@ struct CalendarSourcesView: View {
                 Section("系统日历") {
                     if let error = model.syncError {
                         Text(error).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
-                        Button("打开日历权限设置") {
-                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
+                        if model.needsCalendarConsent {
+                            Button("确认日历访问权限") {
+                                Task { await model.connect() }
+                            }.disabled(model.refreshing).buttonStyle(.borderedProminent)
+                        } else {
+                            Button("打开日历权限设置") {
+                                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
+                            }
                         }
                     }
                     if !model.preferences.connected {

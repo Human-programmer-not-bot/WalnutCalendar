@@ -4,6 +4,7 @@ import Testing
 
 private actor FakeCalendar: CalendarService {
     var allowed: Bool
+    var needsConsent = false
     private(set) var requests = 0
     private(set) var loads = 0
     private(set) var stored: [Appointment] = []
@@ -14,14 +15,17 @@ private actor FakeCalendar: CalendarService {
 
     init(allowed: Bool = true) { self.allowed = allowed }
     func revoke() { allowed = false }
+    func resetConsent() { needsConsent = true }
 
     func request() -> Bool {
         requests += 1
+        needsConsent = false
         return allowed
     }
 
     func load(_ preferences: CalendarPreferences, range: DateInterval) throws -> CalendarSnapshot {
         loads += 1
+        if needsConsent { throw CalendarFailure.needsConsent }
         guard allowed else { throw CalendarFailure.denied }
         var snapshot = CalendarSnapshot(sources: sources)
         for event in stored where event.overlaps(range) {
@@ -61,6 +65,28 @@ struct CalendarSyncTests {
         #expect(model.syncError != nil)
         #expect(await service.requests == 1)
         #expect(await service.loads == 0)
+    }
+
+    @Test func consentAfterUpdatePreservesSelection() async {
+        let service = FakeCalendar()
+        let model = CalendarModel(file: file, service: service)
+        let selection = CalendarPreferences(connected: true, visible: ["home"], holidays: "feed", destination: "home")
+        model.configure(selection)
+        await service.resetConsent()
+        await model.reload()
+        await model.reload()
+        #expect(model.needsCalendarConsent)
+        #expect(await service.requests == 0)
+        await model.connect()
+        await model.reload()
+        #expect(model.preferences == selection)
+        #expect(model.syncError == nil)
+        #expect(!model.needsCalendarConsent)
+        #expect(await service.requests == 1)
+        await service.revoke()
+        await model.reload()
+        #expect(!model.needsCalendarConsent)
+        #expect(await service.requests == 1)
     }
 
     @Test func localAndCloudStaySeparate() async throws {

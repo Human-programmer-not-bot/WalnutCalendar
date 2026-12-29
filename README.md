@@ -43,7 +43,11 @@ swift test
 ./scripts/package.sh
 ```
 
-脚本会生成当前 Mac 架构的应用和 ZIP 压缩包，使用本地临时签名，未进行 Apple 公证。也可通过 Xcode 打开 Package.swift 运行调试版。
+脚本会生成当前 Mac 架构的应用和 ZIP 压缩包，未进行 Apple 公证。也可通过 Xcode 打开 Package.swift 运行调试版。
+
+长期使用时，先用 `security find-identity -v -p codesigning` 查看签名身份，再运行 `git config --local walnutcalendar.signingIdentity "证书指纹"`，将 Apple Development 证书的指纹保存在本地仓库配置中。打包后把应用放到 `/Applications/胡桃日历.app`，更新时沿用同一签名身份和安装路径。若切换签名后需要确认权限，按 ⌘, 选择「确认日历访问权限」，可以保留原来的日历来源。
+
+环境变量 `CODE_SIGN_IDENTITY` 可覆盖本地配置。未配置且尚未安装时使用临时签名。已安装时脚本会阻止意外回退到临时签名。
 
 ## 农历和节假日
 

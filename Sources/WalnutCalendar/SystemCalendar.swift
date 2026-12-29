@@ -61,9 +61,10 @@ struct CalendarSnapshot {
 }
 
 enum CalendarFailure: LocalizedError {
-    case denied, unavailable, changed
+    case needsConsent, denied, unavailable, changed
     var errorDescription: String? {
         switch self {
+        case .needsConsent: return "需要确认系统日历访问权限。已保留原来的日历来源选择。"
         case .denied: return "请在系统设置的「隐私与安全性 → 日历」中允许胡桃日历完全访问。"
         case .unavailable: return "该日历已不可写或不可用，请刷新日历来源。"
         case .changed: return "这项日程已在其他设备变更或删除，请关闭编辑窗口并刷新后重试。"
@@ -83,7 +84,11 @@ actor SystemCalendar: CalendarService {
     private lazy var store = EKEventStore()
 
     func request() async throws -> Bool {
-        if EKEventStore.authorizationStatus(for: .event) == .fullAccess { return true }
+        switch EKEventStore.authorizationStatus(for: .event) {
+        case .fullAccess: return true
+        case .notDetermined, .writeOnly: break
+        default: throw CalendarFailure.denied
+        }
         guard Bundle.main.object(forInfoDictionaryKey: "NSCalendarsFullAccessUsageDescription") != nil else {
             throw CalendarFailure.unavailable
         }
@@ -91,8 +96,10 @@ actor SystemCalendar: CalendarService {
     }
 
     private func checkAccess() throws {
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
-            throw CalendarFailure.denied
+        switch EKEventStore.authorizationStatus(for: .event) {
+        case .fullAccess: return
+        case .notDetermined, .writeOnly: throw CalendarFailure.needsConsent
+        default: throw CalendarFailure.denied
         }
     }
 

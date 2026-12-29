@@ -128,7 +128,9 @@ final class CalendarModel: ObservableObject {
     @Published private(set) var system = CalendarSnapshot()
     @Published private(set) var preferences: CalendarPreferences
     @Published private(set) var refreshing = false
-    @Published private(set) var syncError: String?
+    @Published private var syncFailure: Error?
+    var syncError: String? { syncFailure?.localizedDescription }
+    var needsCalendarConsent: Bool { (syncFailure as? CalendarFailure) == .needsConsent }
     @Published var showSources = false
     private let service: any CalendarService
     private let defaults: UserDefaults?
@@ -229,7 +231,7 @@ final class CalendarModel: ObservableObject {
             configure(options)
             await reload()
         } catch {
-            syncError = error.localizedDescription
+            syncFailure = error
             refreshing = false
         }
     }
@@ -239,7 +241,7 @@ final class CalendarModel: ObservableObject {
         preferences = options
         defaults?.set(try? JSONEncoder().encode(options), forKey: Self.sourceKey)
         refreshing = false
-        syncError = nil
+        syncFailure = nil
         system = CalendarSnapshot(sources: options.connected ? system.sources : [])
         merge()
     }
@@ -258,11 +260,11 @@ final class CalendarModel: ObservableObject {
             let snapshot = try await service.load(preferences, range: DateInterval(start: start, end: end))
             guard current == revision else { return }
             system = snapshot
-            syncError = nil
+            syncFailure = nil
         } catch {
             guard current == revision else { return }
             system = CalendarSnapshot()
-            syncError = error.localizedDescription
+            syncFailure = error
         }
         merge()
     }

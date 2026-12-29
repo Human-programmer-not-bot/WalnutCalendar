@@ -70,30 +70,40 @@ private struct AgendaRow: View {
     let scale: CGFloat
     let edit: () -> Void
     @State private var hover = false
+
+    @ViewBuilder
+    private var timeLabel: some View {
+        if date == nil {
+            Text(event.start, format: .dateTime.month(.defaultDigits).day())
+                .font(.song(25 * scale)).fixedSize()
+        } else if event.origin?.allDay == true {
+            Text("全天").font(.song(26 * scale))
+        } else if let date, event.start < date {
+            Text("跨日").font(.song(26 * scale))
+        } else {
+            Text(Calendar.gregorian.clockTime(event.start))
+                .font(.numeral(32 * scale)).fixedSize()
+        }
+    }
+
+    private var helpText: String {
+        [event.title, event.displayTime, event.origin?.calendarName ?? "仅此 Mac"].joined(separator: "\n")
+    }
+
     var body: some View {
         Button(action: edit) {
             HStack(spacing: 16 * scale) {
                 Stud(tag: event.tag, size: 15 * scale)
-                if date == nil {
-                    Text(event.start, format: .dateTime.month(.defaultDigits).day())
-                        .font(.song(25 * scale)).fixedSize()
-                } else if event.origin?.allDay == true {
-                    Text("全天").font(.song(26 * scale))
-                } else if let date, event.start < date {
-                    Text("跨日").font(.song(26 * scale))
-                } else {
-                    Text(Calendar.gregorian.clockTime(event.start))
-                        .font(.numeral(32 * scale)).fixedSize()
-                }
+                timeLabel
                 Text(event.title).font(.song(29 * scale)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(8 * scale)
-            .background(.white.opacity(hover ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 6))
+            .background(Color.white.opacity(hover ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).onHover { hover = $0 }
-        .help(event.title + "\n" + event.displayTime + "\n" + (event.origin?.calendarName ?? "仅此 Mac"))
+        .help(helpText)
     }
 }
 

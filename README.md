@@ -36,6 +36,14 @@ macOS 14 及以上版本可用的 SwiftUI 月历。视觉参考为 [胡桃木极
 
 ## 构建
 
+### GitHub Actions
+
+向 `main` 推送或提交以它为目标的拉取请求时，[Build macOS](https://github.com/Human-programmer-not-bot/WalnutCalendar/actions/workflows/macos.yml) 会运行测试、构建 Apple 芯片版本并检查 ZIP 内的应用签名与资源。也可以在工作流页面点击 **Run workflow** 手动构建。
+
+在成功运行的 **Artifacts** 区域下载 `WalnutCalendar-macOS-arm64.zip`，保留期为 14 天。云端构建使用临时签名，未经 Apple 公证。用它覆盖本机开发证书签名的版本可能需要重新授权日历。
+
+### 本机构建
+
 在配有 Xcode 和 Swift 6 的 Mac 上，从项目目录执行以下命令。无需第三方依赖。
 
 ```sh

@@ -1,14 +1,8 @@
 import SwiftUI
 import Sparkle
 
-private final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
-    @Published private(set) var updates: CalendarUpdater?
-
+private final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // SwiftPM test and command-line executables don't have the app's signed feed configuration.
-        if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
-            updates = CalendarUpdater()
-        }
         // Use the signed bundle's artwork even when the Dock has cached an older build.
         guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
               let icon = NSImage(contentsOf: url), icon.isValid else { return }
@@ -17,7 +11,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObje
 }
 
 @MainActor
-final class CalendarUpdater: ObservableObject {
+private final class CalendarUpdater: ObservableObject {
     private let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil,
                                                           userDriverDelegate: nil)
     var updater: SPUUpdater { controller.updater }
@@ -26,6 +20,7 @@ final class CalendarUpdater: ObservableObject {
     @Published private(set) var downloads = false
 
     init() {
+        guard Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil else { return }
         controller.startUpdater()
         updater.publisher(for: \.canCheckForUpdates).assign(to: &$canCheck)
         updater.publisher(for: \.automaticallyChecksForUpdates).assign(to: &$checks)
@@ -57,6 +52,7 @@ private struct UpdateMenu: View {
 struct WalnutApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = CalendarModel(defaults: .standard)
+    @StateObject private var updates = CalendarUpdater()
 
     var body: some Scene {
         Window("胡桃日历", id: "calendar") {
@@ -69,7 +65,7 @@ struct WalnutApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(after: .appInfo) {
-                if let updates = appDelegate.updates {
+                if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
                     UpdateMenu(updates: updates)
                 }
             }

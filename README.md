@@ -1,8 +1,10 @@
 # 胡桃日历
 
+一款适用于 macOS 14 及以上版本的木纹月历。翻页查看农历和节假日，点选日期查看当天的安排。
+
 [下载最新版本（Apple 芯片 Mac）](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases/latest/download/WalnutCalendar-macOS-arm64.zip) · [历史版本和 SHA-256 校验文件](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases)
 
-macOS 14 及以上版本可用的 SwiftUI 月历。视觉参考为 [胡桃木极简版](design/walnut-calendar-v3.png)。[胡桃木底纹](Sources/WalnutCalendar/Resources/Walnut.png) 由内置 image_gen 按[提示词](design/wood-prompt.txt)生成。纸面、漆面日期和叠页效果由 SwiftUI 绘制。
+![胡桃日历主界面，左侧月历显示农历、节日和活动圆点，右侧列出当天的三条示例日程](design/walnut-calendar.webp)
 
 ## 使用
 
@@ -83,3 +85,7 @@ swift test
 ## 鼠标翻页
 
 按住月历纸面拖动，纸张会从对应边缘卷起。沿对角线拖动可以调整卷角，按住不动可以停在半页。快速轻甩或拖出约五分之一页后松开即可翻月，拉回起点再松开会回弹。滚轮、月份箭头和快捷键同样会播放翻页动画。开启 macOS「减弱动态效果」或无法使用 Metal 时，日历直接切换月份。
+
+## 界面设计
+
+视觉参考为 [胡桃木极简版](design/walnut-calendar-v3.png)。[胡桃木底纹](Sources/WalnutCalendar/Resources/Walnut.png) 由内置 image_gen 按[提示词](design/wood-prompt.txt)生成。纸面、漆面日期和叠页效果由 SwiftUI 绘制。

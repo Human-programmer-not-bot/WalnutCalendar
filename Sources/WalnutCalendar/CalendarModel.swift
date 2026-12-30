@@ -17,7 +17,7 @@ struct CalendarPage: Hashable {
         let calendar = Calendar.gregorian
         let interval = calendar.dateInterval(of: .month, for: date)!
         month = interval.start
-        selected = interval.contains(today) ? calendar.startOfDay(for: today) : nil
+        selected = calendar.isDate(date, equalTo: today, toGranularity: .month) ? calendar.startOfDay(for: today) : nil
     }
 
     func moving(_ amount: Int, today: Date = Date()) -> Self {
@@ -90,8 +90,13 @@ struct Appointment: Identifiable, Codable, Equatable {
 
 
     static func draft(on date: Date, now: Date = Date(), calendar: Calendar = .gregorian) -> Self {
-        let hour = calendar.isDate(date, inSameDayAs: now) ? min(23, calendar.component(.hour, from: now) + 1) : 9
-        let start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date)!
+        let start: Date
+        if calendar.isDate(date, inSameDayAs: now) {
+            // The next hour can be tomorrow, including across a year or DST change.
+            start = calendar.dateInterval(of: .hour, for: now)?.end ?? now.addingTimeInterval(3600)
+        } else {
+            start = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: date) ?? date
+        }
         return Self(start: start, end: start.addingTimeInterval(3600))
     }
 
@@ -110,6 +115,21 @@ struct Agenda {
     func events(on date: Date, calendar: Calendar = .gregorian) -> [Appointment] {
         let interval = calendar.dateInterval(of: .day, for: date)!
         return events.filter { $0.overlaps(interval) }
+    }
+
+    // Limit expansion of multi-day events to the 35 or 42 visible cells.
+    func byDay(in range: DateInterval, calendar: Calendar = .gregorian) -> [Date: [Appointment]] {
+        var days: [Date: [Appointment]] = [:]
+        for event in events where event.overlaps(range) {
+            var day = calendar.startOfDay(for: max(event.start, range.start))
+            let end = min(event.end, range.end)
+            while day < end {
+                days[day, default: []].append(event)
+                guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+                day = calendar.startOfDay(for: next)
+            }
+        }
+        return days
     }
 
     func matching(_ query: String) -> [Appointment] {
@@ -132,19 +152,28 @@ final class CalendarModel: ObservableObject {
     var syncError: String? { syncFailure?.localizedDescription }
     var needsCalendarConsent: Bool { (syncFailure as? CalendarFailure) == .needsConsent }
     @Published var showSources = false
+    @Published var showDisplaySettings = false
     private let service: any CalendarService
     private let defaults: UserDefaults?
     private static let sourceKey = "calendarSources.v1"
+    private static let displayKey = "calendarDisplay.v1"
     private var revision = 0
-    // Sheet images depend on the event dots and subscribed holidays, not on UI state.
+    private var loadedRange: DateInterval?
+    // Both calendar data and visible annotations affect the cached page images.
     private(set) var sheetRevision = 0
     @Published private(set) var page = CalendarPage(selecting: Date())
-    @Published var sidebar = true
+    @Published var display: CalendarDisplay {
+        didSet {
+            guard display != oldValue else { return }
+            sheetRevision += 1
+            defaults?.set(try? JSONEncoder().encode(display), forKey: Self.displayKey)
+        }
+    }
     @Published var editing: Appointment?
     @Published var search = false
     @Published var jump = false
     @Published var error: String?
-    private let file: URL
+    private let store: LocalEventStore
     private var readFailed = false
 
     init(file: URL = URL.applicationSupportDirectory
@@ -152,19 +181,16 @@ final class CalendarModel: ObservableObject {
          service: any CalendarService = SystemCalendar(), defaults: UserDefaults? = nil) {
         self.service = service
         self.defaults = defaults
+        display = defaults?.data(forKey: Self.displayKey).flatMap {
+            try? JSONDecoder().decode(CalendarDisplay.self, from: $0)
+        } ?? CalendarDisplay()
         preferences = defaults?.data(forKey: Self.sourceKey).flatMap {
             try? JSONDecoder().decode(CalendarPreferences.self, from: $0)
         } ?? CalendarPreferences()
-        self.file = file
+        store = LocalEventStore(file: file)
         do {
-            let events = try JSONDecoder().decode([Appointment].self, from: Data(contentsOf: file))
-            guard Set(events.map(\.id)).count == events.count, events.allSatisfy(\.valid) else {
-                throw CocoaError(.fileReadCorruptFile)
-            }
-            local = Agenda(events: events.sorted { $0.start < $1.start })
+            local = Agenda(events: try store.read())
             agenda = local
-        } catch let failure as CocoaError where failure.code == .fileReadNoSuchFile {
-            // The first launch has no calendar file yet.
         } catch {
             readFailed = true
             self.error = "无法读取日程，已暂停写入以保护原文件。\n\(file.path)\n\(error.localizedDescription)"
@@ -187,24 +213,26 @@ final class CalendarModel: ObservableObject {
         editing = .draft(on: page.selected ?? page.month)
     }
 
+    func openSources() {
+        showDisplaySettings = false
+        showSources = true
+    }
+
     func save(_ appointment: Appointment) throws {
         guard appointment.origin == nil, appointment.valid else { throw InvalidAppointment() }
-        var updated = local.events.filter { $0.id != appointment.id }
-        updated.append(appointment)
-        try write(updated.sorted { $0.start < $1.start })
+        try write(id: appointment.id, replacement: appointment)
         select(appointment.start)
     }
 
     func delete(_ appointment: Appointment) throws {
         guard appointment.origin == nil else { throw InvalidAppointment() }
-        try write(local.events.filter { $0.id != appointment.id })
+        try write(id: appointment.id, replacement: nil)
     }
 
-    private func write(_ updated: [Appointment]) throws {
+    private func write(id: UUID, replacement: Appointment?) throws {
         guard !readFailed else { throw CocoaError(.fileReadCorruptFile) }
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(updated).write(to: file, options: .atomic)
-        local = Agenda(events: updated)
+        let expected = local.events.first { $0.id == id }
+        local = Agenda(events: try store.update(id: id, expected: expected, replacement: replacement))
         merge()
     }
 
@@ -214,7 +242,8 @@ final class CalendarModel: ObservableObject {
     }
 
     func dayNotes(_ date: Date) -> DayNotes {
-        DayNotes(date, subscribed: system.holidays[Calendar.gregorian.startOfDay(for: date)] ?? [])
+        DayNotes(date, subscribed: system.holidays[Calendar.gregorian.startOfDay(for: date)] ?? [],
+                 display: display)
     }
 
     var destinations: [CalendarSource] {
@@ -238,6 +267,7 @@ final class CalendarModel: ObservableObject {
 
     func configure(_ options: CalendarPreferences) {
         revision += 1
+        loadedRange = nil
         preferences = options
         defaults?.set(try? JSONEncoder().encode(options), forKey: Self.sourceKey)
         refreshing = false
@@ -246,23 +276,36 @@ final class CalendarModel: ObservableObject {
         merge()
     }
 
-    func reload() async {
+    func reload(force: Bool = true) async {
         guard preferences.connected else { return }
+        let calendar = Calendar.gregorian
+        func window(_ radius: Int) -> DateInterval? {
+            guard let start = calendar.date(byAdding: .month, value: -radius, to: page.month),
+                  let end = calendar.date(byAdding: .month, value: radius + 1, to: page.month) else { return nil }
+            return DateInterval(start: start, end: end)
+        }
+        // Two months on either side cover adjacent sheets and their overflow cells.
+        // Keep extra room for paging. Only search needs the full 25-month window.
+        if !force, !refreshing, let loadedRange, let required = window(search ? 12 : 2),
+           loadedRange.start <= required.start, loadedRange.end >= required.end { return }
+        guard let range = window(search ? 12 : 4) else { return }
         revision += 1
         let current = revision
         refreshing = true
         defer { if current == revision { refreshing = false } }
-        let calendar = Calendar.gregorian
-        // Include adjacent pages for the curl and one year each way for search.
-        guard let start = calendar.date(byAdding: .month, value: -12, to: page.month),
-              let end = calendar.date(byAdding: .month, value: 13, to: page.month) else { return }
         do {
-            let snapshot = try await service.load(preferences, range: DateInterval(start: start, end: end))
+            var snapshot = try await service.load(preferences, range: range)
             guard current == revision else { return }
-            system = snapshot
+            loadedRange = range
             syncFailure = nil
+            snapshot.reuseIDs(from: system)
+            guard snapshot != system else { return }
+            let needsMerge = snapshot.events != system.events || snapshot.holidays != system.holidays
+            system = snapshot
+            guard needsMerge else { return }
         } catch {
             guard current == revision else { return }
+            loadedRange = nil
             system = CalendarSnapshot()
             syncFailure = error
         }

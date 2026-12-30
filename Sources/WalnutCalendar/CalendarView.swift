@@ -18,8 +18,8 @@ struct CalendarView: View {
                     HStack(spacing: 0) {
                         TurningMonth(model: model, scale: scale, today: today)
                             .padding(.leading, 20 * scale)
-                            .padding(.trailing, model.sidebar ? 0 : 20 * scale)
-                        if model.sidebar {
+                            .padding(.trailing, model.display.sidebar ? 0 : 20 * scale)
+                        if model.display.sidebar {
                             AgendaView(model: model, scale: scale)
                                 .frame(width: max(254, width * 0.305))
                         }
@@ -27,10 +27,7 @@ struct CalendarView: View {
                     .padding(.top, 20 * scale)
                     .padding(.bottom, 36 * scale)
                 }
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [.cream.opacity(0.5), .clear, .black.opacity(0.5)],
-                                                 startPoint: .top, endPoint: .bottom), lineWidth: 2)
-                    .allowsHitTesting(false)
+                WalnutEdge(headerHeight: headerHeight(scale))
             }
         }
         .ignoresSafeArea()
@@ -40,7 +37,7 @@ struct CalendarView: View {
         }
         .sheet(isPresented: $model.search) { SearchView(model: model) }
         .sheet(isPresented: $model.showSources) { CalendarSourcesView(model: model) }
-        .task(id: model.page.month) { await model.reload() }
+        .task(id: model.page.month) { await model.reload(force: false) }
         .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)
             .merge(with: NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
             .debounce(for: .milliseconds(350), scheduler: RunLoop.main)) { _ in
@@ -60,6 +57,8 @@ struct CalendarView: View {
         }
     }
 
+    private func headerHeight(_ scale: CGFloat) -> CGFloat { max(62, 71 * scale) }
+
     private func header(_ scale: CGFloat) -> some View {
         let size = max(17, 26 * scale)
         let year = calendar.component(.year, from: model.page.month)
@@ -77,10 +76,17 @@ struct CalendarView: View {
                 Button { model.moveMonth(1) } label: { Image(systemName: "chevron.right") }.help("下个月")
             }
             HStack(spacing: 20 * scale) {
-                Button { model.sidebar.toggle() } label: { Image(systemName: "sidebar.right") }.help("显示或隐藏日程栏")
-                Button { model.showSources = true } label: {
-                    Image(systemName: model.syncError == nil ? "calendar.badge.clock" : "exclamationmark.triangle")
-                }.accessibilityLabel("日历来源与同步").help(model.syncError ?? "日历来源与同步 ⌘,")
+                Button { model.showDisplaySettings.toggle() } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .foregroundStyle(model.syncError == nil ? Color.cream : .gold)
+                        .frame(width: max(26, size + 6), height: max(26, size + 6))
+                }
+                .accessibilityLabel("日历设置")
+                .help(model.syncError ?? "显示设置与日历同步 ⇧⌘D")
+                .popover(isPresented: $model.showDisplaySettings, arrowEdge: .bottom) {
+                    DisplaySettingsView(model: model)
+                        .presentationBackground(Color(rgb: 0xfff9ef))
+                }
                 Spacer()
                 Button { model.select(Date()) } label: {
                     Text("今天").font(.song(size)).padding(.horizontal, 13 * scale).padding(.vertical, 3)
@@ -96,10 +102,15 @@ struct CalendarView: View {
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(Color.cream)
         .buttonStyle(WoodButton())
-        .frame(height: max(62, 71 * scale))
+        .frame(height: headerHeight(scale))
+        .background(WalnutHeader())
         .overlay(alignment: .bottom) {
-            Rectangle().fill(.black.opacity(0.42)).frame(height: 1)
-                .shadow(color: .gold.opacity(0.75), radius: 0.3, y: 1)
+            VStack(spacing: 0) {
+                Color.black.opacity(0.48).frame(height: 1)
+                Color.gold.opacity(0.23).frame(height: 0.5)
+            }
+            .padding(.horizontal, 5)
+            .allowsHitTesting(false)
         }
     }
 

@@ -27,8 +27,8 @@ struct AgendaView: View {
                 .frame(height: 164 * scale)
             Text(selected.map(calendar.weekdayName) ?? "\(calendar.component(.year, from: month))年")
                 .font(.song(37 * scale))
-            if let selected {
-                Text(model.dayNotes(selected).details)
+            if let details = selected.map({ model.dayNotes($0).details }), !details.isEmpty {
+                Text(details)
                     .font(.song(22 * scale)).lineLimit(1).minimumScaleFactor(0.75)
                     .foregroundStyle(Color.cream.opacity(0.92))
                     .padding(.top, 6 * scale)
@@ -249,13 +249,14 @@ struct SearchView: View {
             if model.preferences.connected {
                 Text("系统日历搜索范围为当前浏览月份及前后各 12 个月").font(.caption).foregroundStyle(.secondary)
             }
-            if matches.isEmpty {
+            if matches.isEmpty && model.refreshing {
+                ProgressView("正在加载日程…").frame(maxHeight: .infinity)
+            } else if matches.isEmpty {
                 ContentUnavailableView("未找到日程", systemImage: "calendar")
             } else {
                 List(matches) { event in
                     Button {
                         model.select(event.start)
-                        model.sidebar = true
                         model.search = false
                     } label: {
                         HStack {
@@ -271,6 +272,7 @@ struct SearchView: View {
             }
         }.padding(20).frame(width: 475, height: 360)
             .onAppear { typing = true }
+            .task(id: model.page.month) { await model.reload(force: false) }
     }
 }
 

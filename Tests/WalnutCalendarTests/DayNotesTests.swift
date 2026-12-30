@@ -36,4 +36,26 @@ struct DayNotesTests {
         #expect(notes(2028, 1, 1).schedule == nil)
         #expect(notes(2028, 1, 1).festivals == ["元旦"])
     }
+
+    @Test func independentAnnotations() throws {
+        let day = try #require(Calendar.gregorian.date(from: DateComponents(year: 2026, month: 2, day: 17)))
+        var options = CalendarDisplay()
+        options.lunar = false
+        let holiday = DayNotes(day, display: options)
+        #expect(holiday.shortLunar.isEmpty)
+        #expect(holiday.compactFestival == "春节")
+        #expect(holiday.details == "春节 · 放假")
+
+        options.festivals = false
+        #expect(DayNotes(day, subscribed: ["自定义节日"], display: options).details == "放假")
+        options.schedule = false
+        let plain = DayNotes(day, subscribed: ["补班"], display: options)
+        #expect(plain.details.isEmpty)
+        #expect(plain.schedule == nil)
+
+        options.lunar = true
+        let lunar = DayNotes(day, display: options)
+        #expect(lunar.shortLunar == "正月")
+        #expect(lunar.details == "农历正月初一")
+    }
 }

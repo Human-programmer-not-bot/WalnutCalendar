@@ -37,10 +37,36 @@ struct SystemOrigin: Equatable {
     let editable: Bool
 }
 
-struct CalendarSnapshot {
+struct CalendarSnapshot: Equatable {
     var sources: [CalendarSource] = []
     var events: [Appointment] = []
     var holidays: [Date: [String]] = [:]
+
+    // EventKit recreates objects on refresh. A recurring series may share one
+    // identifier, so match individual occurrences by their start as well.
+    private struct Occurrence: Hashable {
+        let calendarID: String
+        let identifier: String
+        let start: Date
+
+        init?(_ event: Appointment) {
+            guard let origin = event.origin, !origin.identifier.isEmpty else { return nil }
+            calendarID = origin.calendarID
+            identifier = origin.identifier
+            start = event.start
+        }
+    }
+
+    mutating func reuseIDs(from previous: CalendarSnapshot) {
+        var ids: [Occurrence: UUID] = [:]
+        for event in previous.events {
+            if let key = Occurrence(event) { ids[key] = event.id }
+        }
+        for index in events.indices {
+            guard let key = Occurrence(events[index]), let id = ids.removeValue(forKey: key) else { continue }
+            events[index].id = id
+        }
+    }
 
     mutating func include(_ event: Appointment, asHoliday: Bool, within range: DateInterval) {
         guard asHoliday else {

@@ -13,7 +13,7 @@ struct MonthPage: View {
         let month = Month(containing: page.month, calendar: calendar)
         let rows = month.days.count / 7
         let range = DateInterval(start: month.days.first!, end: calendar.date(byAdding: .day, value: 1, to: month.days.last!)!)
-        let agenda = Agenda(events: model.agenda.events.filter { $0.overlaps(range) })
+        let events = model.agenda.byDay(in: range, calendar: calendar)
         return GeometryReader { proxy in
             let rowHeight = proxy.size.height / (CGFloat(rows) + 0.78)
             let cellWidth = proxy.size.width / 7
@@ -32,7 +32,7 @@ struct MonthPage: View {
                         ForEach(0..<7) { column in
                             let date = month.days[row * 7 + column]
                             dayCell(date, current: month.contains(date), weekend: column >= 5,
-                                    events: agenda.events(on: date), size: number, height: rowHeight)
+                                    events: events[date] ?? [], size: number, height: rowHeight)
                                 .frame(width: cellWidth, height: rowHeight)
                         }
                     }
@@ -53,6 +53,9 @@ struct MonthPage: View {
         let color: Color = isToday ? .cream : (!current ? .ink.opacity(0.43) : (weekend ? .cinnabar : .ink))
         let day = calendar.component(.day, from: date)
         let notes = model.dayNotes(date)
+        let hasCaption = !notes.shortLunar.isEmpty || !notes.festivals.isEmpty
+        let hasDots = model.display.eventDots && !events.isEmpty
+        let dateOffset = model.display.dateOffset
         let small = max(11, min(19 * scale, height * 0.177))
         let face = ZStack {
             ZStack {
@@ -66,19 +69,21 @@ struct MonthPage: View {
                 Text(String(day)).font(.numeral(size * (isToday ? 0.87 : 1)))
                     .foregroundStyle(color).offset(y: -size * 0.03)
             }
-            .offset(y: -height * 0.15)
+            .offset(y: height * dateOffset)
 
-            caption(notes, current: current, size: small)
-                .padding(.horizontal, 4)
-                .offset(y: height * 0.233)
+            if hasCaption {
+                caption(notes, current: current, size: small)
+                    .padding(.horizontal, 4)
+                    .offset(y: height * (dateOffset + 0.383))
+            }
 
-            if !events.isEmpty {
+            if hasDots {
                 HStack(spacing: 3) {
                     ForEach(events.prefix(3)) { event in
                         Circle().fill(event.tag.tint)
                             .frame(width: size * 0.135, height: size * 0.135)
                     }
-                }.offset(y: height * 0.418)
+                }.offset(y: height * (hasCaption ? 0.418 : 0.36))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,13 +98,16 @@ struct MonthPage: View {
         if printing {
             face
         } else {
+            let dateLabel = (isToday ? "今天，" : "") + date.formatted(date: .long, time: .omitted)
+            let details = notes.details
+            let label = [dateLabel, details, "\(events.count) 项日程"].filter { !$0.isEmpty }.joined(separator: "，")
             Button { model.select(date) } label: { face }
                 .buttonStyle(.plain)
                 .onHover { inside in
                     if inside { hover = date } else if hover == date { hover = nil }
                 }
-                .help(notes.details)
-                .accessibilityLabel((isToday ? "今天，" : "") + date.formatted(date: .long, time: .omitted) + "，\(notes.details)，\(events.count) 项日程")
+                .help(details.isEmpty ? dateLabel : details)
+                .accessibilityLabel(label)
                 .accessibilityAddTraits(selected ? .isSelected : [])
                 .contextMenu {
                     Button("新建日程") { model.select(date); model.add() }
@@ -110,8 +118,9 @@ struct MonthPage: View {
 
     private func caption(_ notes: DayNotes, current: Bool, size: CGFloat) -> some View {
         let lunar = Text(notes.shortLunar).foregroundColor(Color(rgb: 0x765944))
-        let holiday = notes.festivals.isEmpty ? "" : "·" + notes.compactFestival
-        return (lunar + Text(holiday).foregroundColor(.cinnabar))
+        let separator = notes.shortLunar.isEmpty || notes.festivals.isEmpty ? "" : "·"
+        let holiday = Text(separator + notes.compactFestival).foregroundColor(.cinnabar)
+        return Text("\(lunar)\(holiday)")
             .font(.song(size))
             .lineLimit(1)
             .minimumScaleFactor(0.74)

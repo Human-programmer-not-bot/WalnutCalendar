@@ -28,8 +28,24 @@ else
 fi
 test -s "$target/Contents/Resources/Walnut.png"
 cp scripts/Info.plist "$contents/Info.plist"
+xcode_major=$(xcodebuild -version 2>/dev/null | awk '/^Xcode / {print int($2)}') || xcode_major=0
+if [[ "$xcode_major" -ge 26 ]]; then
+    icon="$PWD/.build/AppIcon.icon"
+    mkdir -p "$icon/Assets"
+    cp scripts/AppIcon.icon/icon.json "$icon/"
+    swift scripts/Icon.swift "$icon/Assets/Felt.png"
+    xcrun actool "$icon" --compile "$contents/Resources" --app-icon AppIcon \
+        --platform macosx --target-device mac --minimum-deployment-target 14.0 \
+        --output-partial-info-plist "$PWD/.build/app-icon.plist"
+    test -s "$contents/Resources/Assets.car"
+    plutil -insert CFBundleIconName -string AppIcon "$contents/Info.plist"
+fi
+# Keep the complete set of sizes for the running Dock icon and older macOS.
 swift scripts/Icon.swift
 iconutil -c icns .build/AppIcon.iconset -o "$contents/Resources/AppIcon.icns"
+test -s "$contents/Resources/AppIcon.icns"
 codesign --force --sign "${identity:--}" "$app"
 codesign --verify --deep --strict "$app"
+# Reusing dist/ otherwise preserves the old bundle date and stale icon cache.
+touch "$app"
 ditto -c -k --keepParent "$app" "$output/胡桃日历.zip"

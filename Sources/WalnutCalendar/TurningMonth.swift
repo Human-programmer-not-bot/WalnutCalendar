@@ -48,8 +48,7 @@ struct TurningMonth: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 16 * scale, style: .continuous))
-                .background(Stationery(radius: 16 * scale))
+                .modifier(Stationery(radius: 16 * scale))
                 .background(MonthScrollArea { direction in
                     guard !dragging, canTurn else { return }
                     advance(direction)
@@ -67,6 +66,7 @@ struct TurningMonth: View {
                     if !active, flip?.release == nil { flip = nil }
                 }
                 .onChange(of: layout) { reset() }
+                .onChange(of: model.display) { reset() }
                 .onChange(of: reduceMotion) { reset() }
                 .task(id: warmup) {
                     guard let warmup, CurlSurface.Surface.queue != nil else { return }
@@ -99,7 +99,8 @@ struct TurningMonth: View {
     }
 
     private var canTurn: Bool {
-        !model.jump && !model.search && !model.showSources && model.editing == nil && model.error == nil
+        !model.jump && !model.search && !model.showSources && !model.showDisplaySettings
+            && model.editing == nil && model.error == nil
     }
 
     private func drag(layout: MonthSheets.Layout) -> some Gesture {

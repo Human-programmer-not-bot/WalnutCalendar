@@ -43,8 +43,9 @@ struct PageTurnTests {
     }
 
     @MainActor @Test func cachedSheetsFollowSelectionLayoutAndEvents() throws {
-        let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: file) }
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "events.json")
         let model = CalendarModel(file: file)
         let day = try #require(Calendar.gregorian.date(from: DateComponents(year: 2026, month: 10, day: 5)))
         let page = CalendarPage(selecting: day)
@@ -66,6 +67,56 @@ struct PageTurnTests {
         try model.save(Appointment(title: "会议", start: next.month, end: next.month.addingTimeInterval(60)))
         let updated = try #require(sheets.image(for: selected, layout: layout, model: model))
         #expect(updated !== marked)
+        model.display.eventDots = false
+        let hidden = try #require(sheets.image(for: selected, layout: layout, model: model))
+        #expect(hidden !== updated)
+        #expect(hidden.dataProvider?.data as Data? != updated.dataProvider?.data as Data?)
+        #expect(model.agenda.events.count == 1)
+        model.display.lunar = false
+        #expect(sheets.image(for: selected, layout: layout, model: model) !== hidden)
+    }
+
+    @MainActor @Test(arguments: [1, 2])
+    func stationaryPaperEdge(scale: Int) throws {
+        func render(_ overlay: some View) throws -> NSBitmapImageRep {
+            let view = Color.clear.frame(width: 96, height: 72)
+                .overlay(overlay)
+                .modifier(Stationery(radius: 12))
+                .padding(16)
+                .background(Color.brown)
+                .environment(\.displayScale, CGFloat(scale))
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = CGFloat(scale)
+            return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        }
+
+        let idle = try render(Color.clear)
+        // A black frame makes even a single pixel of overlap with the rim visible.
+        let turning = try render(Color.black)
+        #expect(idle.colorAt(x: 64 * scale, y: 52 * scale) != turning.colorAt(x: 64 * scale, y: 52 * scale))
+        let inset = 17 * scale // Outer padding plus the one-point paper rim.
+        let interior = CGRect(x: inset, y: inset, width: 94 * scale, height: 70 * scale)
+        var differences = 0
+        for y in 0..<idle.pixelsHigh {
+            for x in 0..<idle.pixelsWide where !interior.contains(CGPoint(x: x, y: y)) {
+                if idle.colorAt(x: x, y: y) != turning.colorAt(x: x, y: y) { differences += 1 }
+            }
+        }
+        #expect(differences == 0)
+
+        // A shadow from the border itself can darken the paper just inside
+        // the rim, where an opaque sheet replaces the live background.
+        let sheet = try render(PaperSurface())
+        for offset in 0..<(4 * scale) {
+            let near = inset + offset
+            let farX = idle.pixelsWide - 1 - near
+            let farY = idle.pixelsHigh - 1 - near
+            for (x, y) in [(near, 52 * scale), (farX, 52 * scale), (64 * scale, near), (64 * scale, farY)] {
+                let before = try #require(idle.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                let during = try #require(sheet.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                #expect(abs(before.brightnessComponent - during.brightnessComponent) < 0.025)
+            }
+        }
     }
 
     @MainActor @Test func actualCalendarSheets() throws {

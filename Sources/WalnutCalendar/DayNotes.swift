@@ -16,7 +16,7 @@ struct DayNotes {
     }
 
     var details: String {
-        var parts = ["农历" + lunar] + festivals
+        var parts = (lunar.isEmpty ? [] : ["农历" + lunar]) + festivals
         if let schedule { parts.append(schedule == .rest ? "放假" : "补班") }
         return parts.joined(separator: " · ")
     }
@@ -49,51 +49,71 @@ struct DayNotes {
         715: "中元节", 815: "中秋节", 909: "重阳节", 1208: "腊八节"
     ]
 
-    init(_ date: Date, calendar: Calendar = .gregorian, subscribed: [String] = []) {
+    private static let workMarkers = ["调休补班", "调休上班", "补班", "上班", "调班", "（班）", "(班)", "[班]"]
+    private static let restMarkers = ["放假调休", "放假", "休假", "（休）", "(休)", "[休]"]
+    private static let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "·-—:："))
+
+    init(_ date: Date, calendar: Calendar = .gregorian, subscribed: [String] = [],
+         display: CalendarDisplay = CalendarDisplay()) {
         var civil = calendar.dateComponents([.year, .month, .day], from: date)
-        civil.hour = 12
-        let noon = Self.china.date(from: civil)!
-        let parts = Self.chinese.dateComponents([.month, .day, .isLeapMonth], from: noon)
-        let month = parts.month!, day = parts.day!
-        let leap = parts.isLeapMonth == true
-        let name = (leap ? "闰" : "") + Self.months[month - 1] + "月"
-        let dayName = Self.days[day - 1]
-        lunar = name + dayName
         let md = civil.month! * 100 + civil.day!
-        var dayType = Self.schedule(year: civil.year!, md: md)
+        var dayType = display.schedule ? Self.schedule(year: civil.year!, md: md) : nil
         var names: [String] = []
-        if !leap, let festival = Self.lunarFestivals[month * 100 + day] {
-            names.append(festival)
+        var monthName = "", dayName = ""
+        if display.lunar || display.festivals {
+            civil.hour = 12
+            let noon = Self.china.date(from: civil)!
+            let parts = Self.chinese.dateComponents([.month, .day, .isLeapMonth], from: noon)
+            let month = parts.month!, day = parts.day!
+            let leap = parts.isLeapMonth == true
+            if display.lunar {
+                monthName = (leap ? "闰" : "") + Self.months[month - 1] + "月"
+                dayName = Self.days[day - 1]
+            }
+            if display.festivals {
+                if !leap, let festival = Self.lunarFestivals[month * 100 + day] {
+                    names.append(festival)
+                }
+                if month == 12 && day >= 29 {
+                    let next = Self.chinese.dateComponents([.month, .day, .isLeapMonth], from: noon.addingTimeInterval(86400))
+                    if next.month == 1, next.day == 1, next.isLeapMonth != true { names.append("除夕") }
+                }
+                if let festival = Self.solarFestivals[md] { names.append(festival) }
+                if (403...406).contains(md), Self.isQingming(noon) { names.append("清明节") }
+            }
         }
-        if month == 12 && day >= 29 {
-            let next = Self.chinese.dateComponents([.month, .day, .isLeapMonth], from: noon.addingTimeInterval(86400))
-            if next.month == 1, next.day == 1, next.isLeapMonth != true { names.append("除夕") }
-        }
-        if let festival = Self.solarFestivals[md] { names.append(festival) }
-        if (403...406).contains(md), Self.isQingming(noon) { names.append("清明节") }
+        lunar = monthName + dayName
         // A subscription can supply newer dates. Only explicit labels change work status.
         var incoming: [String] = []
-        for title in subscribed {
-            let label = title.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !label.isEmpty else { continue }
-            if ["补班", "上班", "调班", "（班）", "[班]"].contains(where: label.contains) || label == "班" {
-                dayType = .work
+        for title in subscribed where display.festivals || display.schedule {
+            var label = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if label == "班" || label == "休" {
+                dayType = label == "班" ? .work : .rest
                 continue
             }
-            if ["放假", "休假", "（休）", "[休]"].contains(where: label.contains) || label == "休" {
-                dayType = .rest
-                if label == "休" || label == "放假" || label == "休假" { continue }
+            // Keep the festival name, but render its work status only through the badge.
+            for marker in Self.workMarkers where label.contains(marker) {
+                dayType = .work
+                label = label.replacingOccurrences(of: marker, with: "")
             }
-            if !incoming.contains(label) { incoming.append(label) }
+            for marker in Self.restMarkers where label.contains(marker) {
+                dayType = .rest
+                label = label.replacingOccurrences(of: marker, with: "")
+            }
+            for empty in ["（）", "()", "[]"] where label.contains(empty) {
+                label = label.replacingOccurrences(of: empty, with: "")
+            }
+            label = label.trimmingCharacters(in: Self.separators)
+            if !label.isEmpty && !incoming.contains(label) { incoming.append(label) }
         }
-        schedule = dayType
+        schedule = display.schedule ? dayType : nil
         if !incoming.isEmpty {
             names = incoming + names.filter { name in
                 !incoming.contains { $0.contains(name) || name.contains($0) }
             }
         }
-        festivals = names
-        shortLunar = day == 1 && names.isEmpty ? name : dayName
+        festivals = display.festivals ? names : []
+        shortLunar = dayName == "初一" && festivals.isEmpty ? monthName : dayName
     }
 
     // Qingming begins when the Sun's apparent ecliptic longitude passes 15°.

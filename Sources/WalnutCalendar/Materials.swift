@@ -38,8 +38,10 @@ struct Walnut: View {
     }()
     var body: some View {
         Image(nsImage: Self.grain).resizable()
-            .overlay(LinearGradient(colors: [.white.opacity(0.07), .clear, .black.opacity(0.14)],
+            .overlay(LinearGradient(colors: [.gold.opacity(0.06), .clear, .black.opacity(0.20)],
                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            .saturation(1.09)
+            .brightness(0.044)
             .accessibilityHidden(true)
     }
 }
@@ -68,14 +70,22 @@ struct PaperSurface: View {
         page.fill(LinearGradient(colors: [Color(rgb: 0xf8f1e7), Color(rgb: 0xfff9f0),
                                            Color(rgb: 0xf7efe1)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(page.fill(ImagePaint(image: Image(nsImage: Self.fibers))).opacity(0.076))
-            .overlay(page.strokeBorder(.white.opacity(0.85), lineWidth: 1))
     }
 }
 
-struct Stationery: View {
-    var radius: CGFloat = 12
-    var body: some View {
+struct Stationery: ViewModifier {
+    let radius: CGFloat
+    private let rim: CGFloat = 1
+
+    func body(content: Content) -> some View {
         let page = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // Keep the rim on the stationary stack, outside both the live and curled sheets.
+        content
+            .clipShape(page.inset(by: rim))
+            .background(stack(page))
+    }
+
+    private func stack(_ page: RoundedRectangle) -> some View {
         ZStack {
             ForEach([4, 3, 2, 1], id: \.self) { layer in
                 page.fill(Color(rgb: 0xe7d5b8))
@@ -84,6 +94,10 @@ struct Stationery: View {
                     .offset(y: CGFloat(layer) * 2.25)
             }
             PaperSurface(radius: radius)
+                .overlay(page.strokeBorder(.white.opacity(0.85), lineWidth: rim))
+                // Cast one shadow from the sheet silhouette. Shadowing the stroke
+                // separately leaves a dark band inside the live paper.
+                .compositingGroup()
                 .shadow(color: .ink.opacity(0.8), radius: 1, y: 1)
         }
         .compositingGroup()

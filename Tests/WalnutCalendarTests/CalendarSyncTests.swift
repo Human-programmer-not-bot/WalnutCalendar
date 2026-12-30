@@ -7,6 +7,7 @@ private actor FakeCalendar: CalendarService {
     var needsConsent = false
     private(set) var requests = 0
     private(set) var loads = 0
+    private(set) var lastRange: DateInterval?
     private(set) var stored: [Appointment] = []
     private let sources = [
         CalendarSource(id: "home", name: "iCloud · 家庭", writable: true, subscribed: false),
@@ -25,6 +26,7 @@ private actor FakeCalendar: CalendarService {
 
     func load(_ preferences: CalendarPreferences, range: DateInterval) throws -> CalendarSnapshot {
         loads += 1
+        lastRange = range
         if needsConsent { throw CalendarFailure.needsConsent }
         guard allowed else { throw CalendarFailure.denied }
         var snapshot = CalendarSnapshot(sources: sources)
@@ -53,6 +55,85 @@ private actor FakeCalendar: CalendarService {
 struct CalendarSyncTests {
     let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
     let day = Calendar.gregorian.date(from: DateComponents(year: 2026, month: 10, day: 1))!
+
+    @Test func displayPersistsIndependentlyOfSync() async throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let service = FakeCalendar()
+        let model = CalendarModel(file: file, service: service, defaults: defaults)
+        model.select(day)
+        #expect(model.display == CalendarDisplay())
+        await model.connect()
+        var prefs = model.preferences
+        prefs.setVisible("home", true)
+        model.configure(prefs)
+        let event = Appointment(title: "保留", start: day, end: day.addingTimeInterval(3600))
+        await service.save(event, to: "home")
+        await model.reload()
+        let events = model.agenda.events
+        #expect(events.count == 1)
+        let loads = await service.loads
+        model.display.lunar = false
+        model.display.eventDots = false
+        model.display.sidebar = false
+        #expect(model.agenda.events == events)
+        #expect(await service.loads == loads)
+        let reopened = CalendarModel(file: file, service: service, defaults: defaults)
+        #expect(reopened.display == CalendarDisplay(lunar: false, eventDots: false, sidebar: false))
+        #expect(reopened.preferences == prefs)
+        reopened.display.schedule = false
+        reopened.display.festivals = false
+        #expect(CalendarModel(file: file, defaults: defaults).display == reopened.display)
+    }
+
+    @Test func pagingReusesRangeAndSearchExpandsIt() async throws {
+        let service = FakeCalendar()
+        let model = CalendarModel(file: file, service: service)
+        model.select(day)
+        model.configure(CalendarPreferences(connected: true, visible: ["home"]))
+        let nextYear = Calendar.gregorian.date(byAdding: .year, value: 1, to: day)!
+        await service.save(Appointment(title: "年会", start: nextYear, end: nextYear.addingTimeInterval(60)), to: "home")
+        await model.reload()
+        #expect(model.agenda.events.isEmpty)
+        let revision = model.sheetRevision
+        model.moveMonth(1)
+        await model.reload(force: false)
+        #expect(await service.loads == 1)
+        await model.reload()
+        #expect(await service.loads == 2)
+        #expect(model.sheetRevision == revision)
+        model.search = true
+        await model.reload(force: false)
+        #expect(model.agenda.matching("年会").count == 1)
+        let range = await service.lastRange
+        #expect(range?.start == Calendar.gregorian.date(byAdding: .month, value: -12, to: model.page.month))
+        #expect(range?.end == Calendar.gregorian.date(byAdding: .month, value: 13, to: model.page.month))
+        model.search = false
+        model.moveMonth(15)
+        await model.reload(force: false)
+        #expect(await service.loads == 4)
+        await service.revoke()
+        await model.reload()
+        #expect(model.agenda.events.isEmpty)
+        #expect(model.syncError != nil)
+    }
+
+    @Test func recurringIDsRemainStableAfterRefresh() {
+        let origin = SystemOrigin(calendarID: "home", calendarName: "家庭", identifier: "series",
+                                  modified: nil, allDay: false, editable: false)
+        let events = [day, day.addingTimeInterval(3600)].map {
+            Appointment(title: "课程", start: $0, end: $0.addingTimeInterval(60), origin: origin)
+        }
+        let previous = CalendarSnapshot(events: events)
+        var next = CalendarSnapshot(events: events.map { event in
+            var copy = event
+            copy.id = UUID()
+            return copy
+        })
+        next.reuseIDs(from: previous)
+        #expect(next == previous)
+    }
 
     @Test func permissionIsExplicit() async {
         let service = FakeCalendar(allowed: false)
@@ -90,7 +171,9 @@ struct CalendarSyncTests {
     }
 
     @Test func localAndCloudStaySeparate() async throws {
-        defer { try? FileManager.default.removeItem(at: file) }
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "events.json")
         let service = FakeCalendar()
         let model = CalendarModel(file: file, service: service)
         let local = Appointment(title: "本地", start: day, end: day.addingTimeInterval(60))

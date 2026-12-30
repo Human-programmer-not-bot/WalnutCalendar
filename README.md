@@ -16,6 +16,14 @@
 
 主窗口已隐藏左上角的红黄绿按钮。拖动顶部木纹空白区域可移动窗口，双击该区域可缩放窗口。
 
+### 在线更新
+
+从 1.5 开始，在 macOS 菜单栏选择「胡桃日历 → 检查更新…」即可检查新版本。1.4 及更早的版本需要先手动安装一次[最新版](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases/latest)。
+
+- 「自动检查更新」默认开启，应用运行期间约每天检查一次。关闭后仍可手动检查。
+- 「自动下载并安装更新」默认关闭。开启后，Sparkle 会在后台下载更新，通常在退出应用时安装。需要授权时会提示确认。
+- 检查更新会连接 GitHub 获取签名清单，不会上传日程内容。应用会校验清单和安装包的签名。社区版未经 Apple 公证，更新后 macOS 可能要求重新授权日历。遇到这种情况，请按 ⌘, 选择「确认日历访问权限」。
+
 ### 显示设置
 
 单击左上角的滑杆图标，选择菜单栏「日历 → 显示设置」，或按 ⇧⌘D。可以分别开关农历、节日和节气、休假及调休标记、活动圆点和右侧日程栏。默认全部开启，修改后立即生效，重启后保留。
@@ -59,11 +67,13 @@
 
 从 [Releases](https://github.com/Human-programmer-not-bot/WalnutCalendar/releases) 下载发布包和配套的 `.sha256` 文件，在下载目录中运行 `shasum -a 256 -c WalnutCalendar-macOS-arm64.zip.sha256` 可验证文件完整性。Actions 页面中的临时构建产物保留 14 天，发布包不受此限制。
 
-云端构建使用临时签名，未经 Apple 公证。用它覆盖本机开发证书签名的版本可能需要重新授权日历。
+主仓库的 `main` 分支构建使用工作流运行编号加 18 作为递增的 `CFBundleVersion`。发布时，Sparkle 用 Ed25519 签署 ZIP 和 `appcast.xml`，与校验文件一起发布到同一个 Release。工作流仅在主分支发布时向签名步骤提供 `SPARKLE_PRIVATE_KEY`。缺少密钥或与应用内公钥不匹配时，工作流会停止发布。拉取请求只构建和测试。
+
+云端构建使用 macOS 临时签名。Sparkle 更新签名与 Apple 代码签名分开管理。自行分发时请使用独立的密钥对、更新清单地址和发布仓库，勿将私钥提交到 Git。
 
 ### 本机构建
 
-在配有 Xcode 和 Swift 6 的 Mac 上，从项目目录执行以下命令。无需第三方依赖。
+在配有 Xcode 和 Swift 6 的 Mac 上，从项目目录执行以下命令。首次构建由 SwiftPM 下载并校验 [Sparkle](https://sparkle-project.org/)。
 
 ```sh
 swift test

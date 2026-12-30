@@ -11,8 +11,15 @@ bin="$(swift build -c release --show-bin-path)"
 output="${OUTPUT_DIR:-$PWD/dist}"
 app="$output/胡桃日历.app"
 contents="$app/Contents"
-mkdir -p "$contents/MacOS" "$contents/Resources"
+mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Frameworks"
 cp "$bin/WalnutCalendar" "$contents/MacOS/"
+# SwiftPM uses the lowercased checkout directory as the root package identity.
+sparkle=(.build/artifacts/*/Sparkle)
+[[ ${#sparkle[@]} == 1 && -f "${sparkle[0]}/LICENSE" ]]
+framework="$contents/Frameworks/Sparkle.framework"
+ditto "${sparkle[0]}/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$framework"
+cp "${sparkle[0]}/LICENSE" "$contents/Resources/Sparkle-LICENSE.txt"
+codesign --verify --deep --strict "$framework"
 bundle=WalnutCalendar_WalnutCalendar.bundle
 target="$contents/Resources/$bundle"
 if [[ -d "$bin/$bundle/Contents" ]]; then
@@ -28,6 +35,10 @@ else
 fi
 test -s "$target/Contents/Resources/Walnut.png"
 cp scripts/Info.plist "$contents/Info.plist"
+if [[ -n "${WALNUT_BUILD:-}" ]]; then
+    [[ "$WALNUT_BUILD" =~ ^[1-9][0-9]*$ ]]
+    plutil -replace CFBundleVersion -string "$WALNUT_BUILD" "$contents/Info.plist"
+fi
 xcode_major=$(xcodebuild -version 2>/dev/null | awk '/^Xcode / {print int($2)}') || xcode_major=0
 if [[ "$xcode_major" -ge 26 ]]; then
     icon="$PWD/.build/AppIcon.icon"

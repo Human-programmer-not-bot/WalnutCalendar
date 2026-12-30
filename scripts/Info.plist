@@ -7,8 +7,18 @@
     <key>CFBundleIdentifier</key><string>local.walnut.calendar</string>
     <key>CFBundleExecutable</key><string>WalnutCalendar</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleShortVersionString</key><string>1.4</string>
-    <key>CFBundleVersion</key><string>17</string>
+    <key>CFBundleShortVersionString</key><string>1.5</string>
+    <key>CFBundleVersion</key><string>18</string>
+    <key>SUFeedURL</key><string>https://github.com/Human-programmer-not-bot/WalnutCalendar/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>irRlRFlZU4sEPaZ/Q0GPD2m2s6O8EOAUqwstPu9GO0Q=</string>
+    <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUScheduledCheckInterval</key><integer>86400</integer>
+    <key>SUAutomaticallyUpdate</key><false/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
+    <key>SURequireSignedFeed</key><true/>
+    <key>SURequireFeedBundleIdentifier</key><true/>
+    <key>SUSignedFeedFailureExpirationInterval</key><integer>0</integer>
+    <key>SUAllowsKeyRotationBeforeExtraction</key><false/>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
     <key>CFBundleLocalizations</key><array><string>zh_CN</string></array>

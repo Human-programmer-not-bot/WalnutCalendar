@@ -1,0 +1,3 @@
+"CFBundleName" = "胡桃日曆";
+"CFBundleDisplayName" = "胡桃日曆";
+"NSCalendarsFullAccessUsageDescription" = "顯示你選擇的系統行事曆、iCloud 行程和訂閱的假日，並將你確認儲存的變更寫入指定的可寫入行事曆。";

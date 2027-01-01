@@ -67,6 +67,7 @@ struct TurningMonth: View {
                 }
                 .onChange(of: layout) { reset() }
                 .onChange(of: model.display) { reset() }
+                .onChange(of: model.configuration.calendar) { reset() }
                 .onChange(of: reduceMotion) { reset() }
                 .task(id: warmup) {
                     guard let warmup, CurlSurface.Surface.queue != nil else { return }
@@ -157,7 +158,8 @@ struct TurningMonth: View {
 
     private func showRequestedPage(layout: MonthSheets.Layout) {
         let to = model.page
-        guard let from = visiblePage, from.month != to.month else {
+        guard let from = visiblePage, from.identifier == to.identifier,
+              from.timeZone == to.timeZone, from.month != to.month else {
             reset()
             return
         }

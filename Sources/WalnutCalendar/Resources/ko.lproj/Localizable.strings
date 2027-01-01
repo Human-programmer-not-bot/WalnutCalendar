@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "호두 캘린더";
+"ok" = "확인";
+"done" = "완료";
+"cancel" = "취소";
+"save" = "저장";
+"delete" = "삭제";
+"calendar" = "캘린더";
+"calendar.local" = "나의 Mac";
+
+/* Menu and toolbar */
+"update.check" = "업데이트 확인…";
+"update.automatic" = "자동으로 업데이트 확인";
+"update.install" = "자동으로 업데이트 다운로드 및 설치";
+"calendar.today" = "오늘";
+"calendar.previous" = "이전 달";
+"calendar.next" = "다음 달";
+"calendar.settings" = "캘린더 설정";
+"calendar.jump" = "날짜로 이동";
+"calendar.jumpTo" = "날짜";
+"calendar.go" = "이동";
+"calendar.search" = "일정 검색";
+"calendar.hideSidebar" = "사이드바 가리기";
+"calendar.showSidebar" = "사이드바 보기";
+"window.close" = "윈도우 닫기";
+"window.minimize" = "윈도우 최소화";
+"display.menuBar" = "메뉴 막대에 표시";
+"menu.show" = "캘린더 보기";
+"menu.hide" = "캘린더 가리기";
+"menu.today" = "오늘로 이동";
+"menu.quit" = "%@ 종료";
+"menu.display" = "표시 설정…";
+"menu.sources" = "캘린더 선택 및 동기화…";
+"help.settings" = "표시 설정 및 캘린더 동기화 ⇧⌘D";
+"help.sources" = "캘린더 선택 및 동기화 ⌘,";
+"help.today" = "오늘로 이동 ⌘T";
+"help.search" = "일정 검색 ⌘F";
+"help.new" = "새 일정 ⌘N";
+
+/* Display settings */
+"region.title" = "국가 또는 지역";
+"region.search" = "지역 이름 또는 코드 검색";
+"region.empty" = "일치하는 국가 또는 지역이 없습니다";
+"region.autoValue" = "자동 (%@)";
+"region.weekStart" = "한 주의 시작";
+"region.clock" = "시간 형식";
+"region.12" = "12시간제";
+"region.24" = "24시간제";
+"region.on" = "켬";
+"region.off" = "끔";
+"region.reset" = "지역 기본값 복원";
+"holidays.observed" = "대체 휴일";
+"holidays.title" = "공휴일";
+"holidays.other" = "다른 지역의 공휴일";
+"holidays.follow" = "현재 지역 따르기 (%@)";
+"holidays.pinned" = "항상 표시할 지역 (복수 선택 가능)";
+"holidays.unavailable" = "%@ 지역의 %@년 데이터가 없습니다";
+"holidays.help" = "2021~2032년 공휴일을 제공합니다. 지원 연도는 지역에 따라 다릅니다. 중국 본토의 공휴일과 대체 근무일은 이전 화면에서 설정하세요.";
+"display.language" = "언어";
+"language.system" = "시스템 기본값";
+"calendar.input" = "입력 달력";
+"calendar.primary" = "기본 달력";
+"calendar.alternate" = "보조 달력";
+"display.lunar" = "중국 음력";
+"display.festivals" = "중국 공휴일 및 절기";
+"display.schedule" = "휴일 및 대체 근무일 표시";
+"display.dots" = "일정 표시 점";
+"display.sidebar" = "일정 사이드바";
+
+/* Agenda and editor */
+"agenda.month" = "월별 일정";
+"agenda.day" = "일별 일정";
+"agenda.add" = "일정 추가";
+"agenda.allDay" = "하루 종일";
+"agenda.ongoing" = "진행 중";
+"event.readOnly" = "읽기 전용";
+"event.edit" = "일정 편집";
+"event.new" = "새 일정";
+"event.title" = "일정 제목";
+"event.saveTo" = "저장 위치";
+"event.unavailable" = "다른 캘린더를 선택하세요";
+"event.start" = "시작";
+"event.end" = "종료";
+"event.invalidEnd" = "종료 시간은 시작 시간보다 늦어야 합니다.";
+"event.notes" = "메모";
+"event.checkSources" = "캘린더를 사용할 수 없습니다. 캘린더 설정을 확인하세요.";
+"event.delete" = "일정 삭제";
+"event.confirmLocal" = "이 일정을 삭제하시겠습니까?";
+"event.confirmRemote" = "시스템 캘린더에서 이 일정을 삭제하시겠습니까? 동기화된 다른 기기에서도 삭제됩니다.";
+"event.tag" = "색상";
+"event.untitled" = "제목 없음";
+"search.prompt" = "제목 또는 메모 검색";
+"search.range" = "시스템 캘린더에서는 현재 보고 있는 달과 앞뒤 12개월의 일정을 검색합니다.";
+"search.loading" = "일정 불러오는 중…";
+"search.empty" = "일정이 없습니다";
+
+/* Calendar sources */
+"sources.title" = "캘린더 선택 및 동기화";
+"sources.refresh" = "새로 고침";
+"sources.system" = "시스템 캘린더";
+"sources.confirm" = "캘린더 접근 권한 확인";
+"sources.permissions" = "캘린더 개인정보 보호 설정 열기";
+"sources.intro" = "연결하면 이 Mac의 iCloud 캘린더와 구독 중인 공휴일 캘린더를 선택할 수 있습니다. 일정을 읽으려면 전체 접근 권한이 필요합니다. 기존 로컬 일정은 자동으로 업로드되지 않습니다.";
+"sources.connect" = "캘린더 연결";
+"sources.select" = "표시할 캘린더를 선택하세요. iPhone과 동기화하려면 두 기기에서 같은 Apple 계정으로 iCloud 캘린더를 켜세요.";
+"sources.empty" = "사용 가능한 캘린더가 없습니다. Mac의 캘린더 앱에서 계정을 추가하세요.";
+"sources.holidays" = "공휴일용";
+"sources.subscribed" = "구독 · 읽기 전용";
+"sources.default" = "기본 캘린더";
+"sources.unavailable" = "다른 캘린더를 선택하세요";
+"sources.defaultHelp" = "위에서 편집 가능한 iCloud 캘린더를 선택한 후 새 일정의 기본 저장 위치로 지정하세요.";
+"sources.subscriptions" = "공휴일 캘린더 구독";
+"sources.holidayPicker" = "날짜 아래에 표시할 공휴일 (복수 선택 가능)";
+"sources.fallback" = "구독 사용 불가";
+"sources.holidayHelp" = "선택한 캘린더의 제목은 일정 목록 대신 날짜 아래에 표시됩니다. 표시 설정에서 구독한 공휴일과 중국 공휴일을 별도로 켜거나 끌 수 있습니다.";
+"sources.instructions" = "캘린더 앱에서 파일 → 새로운 캘린더 구독을 선택하거나 아래에 신뢰할 수 있는 webcal 링크를 입력하세요. 위치를 iCloud로 지정하고 구독한 다음 여기로 돌아와 새로 고치세요.";
+"sources.open" = "캘린더 열기";
+"sources.subscribe" = "구독하기";
+"sources.openFailed" = "캘린더를 열 수 없습니다. 캘린더 앱에서 직접 구독하세요.";
+"sources.disconnect" = "연결 해제";
+"sources.disconnectHelp" = "이 앱의 캘린더 선택과 불러온 데이터만 지웁니다. 시스템의 구독, 권한 및 일정은 유지됩니다.";
+
+/* Errors */
+"error.storage" = "일정 저장 오류";
+"error.busy" = "다른 윈도우에서 일정을 저장하고 있습니다. 잠시 후 다시 시도하세요.";
+"error.conflict" = "다른 윈도우에서 이 일정을 변경하거나 삭제했습니다. 편집 내용을 복사한 다음 호두 캘린더를 종료하고 다시 여세요.";
+"error.consent" = "캘린더 접근 권한을 확인하세요. 기존 캘린더 선택은 유지됩니다.";
+"error.denied" = "시스템 설정 → 개인정보 보호 및 보안 → 캘린더에서 호두 캘린더에 전체 접근을 허용하세요.";
+"error.unavailable" = "읽기 전용이거나 사용할 수 없는 캘린더입니다. 캘린더 목록을 새로 고치세요.";
+"error.changed" = "다른 기기에서 이 일정을 변경하거나 삭제했습니다. 편집 윈도우를 닫고 새로 고친 후 다시 시도하세요.";
+"error.read" = "일정을 읽을 수 없습니다. 원본 파일을 보호하기 위해 저장을 중단했습니다.\n%@\n%@";
+"error.write" = "일정을 저장할 수 없습니다. %@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ 하루 종일";
+"event.source" = "읽기 전용 · %@";
+"events.one" = "일정 %ld개";
+"events.other" = "일정 %ld개";
+"date.today" = "오늘, %@";
+"date.separator" = ", ";
+
+/* Tag keys match the persisted values */
+"琥珀" = "호박색";
+"苔绿" = "이끼색";
+"朱红" = "주홍색";
+"湖蓝" = "호수색";
+"梅紫" = "자두색";
+
+/* Day annotations */
+"schedule.off" = "휴일";
+"schedule.work" = "대체 근무일";
+"schedule.offBadge" = "휴";
+"schedule.workBadge" = "근무";
+"date.year" = "년";
+"date.month" = "월";
+"date.day" = "일";
+"lunar.month" = "%@월";
+"lunar.leapMonth" = "윤%@월";
+"lunar.details" = "음력 %@";
+"lunar.date" = "%@월 %@일";
+"lunar.leapDate" = "윤%@월 %@일";
+"lunar.short" = "%@/%@";
+"lunar.shortLeap" = "윤%@";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "새해 첫날";
+"情人节" = "밸런타인데이";
+"妇女节" = "세계 여성의 날";
+"植树节" = "식목일";
+"劳动节" = "노동절";
+"青年节" = "청년절";
+"儿童节" = "어린이날";
+"建党节" = "중국 공산당 창당일";
+"建军节" = "건군절";
+"教师节" = "스승의 날";
+"国庆节" = "국경절";
+"平安夜" = "크리스마스이브";
+"圣诞节" = "크리스마스";
+"春节" = "춘절";
+"元宵节" = "원소절";
+"龙抬头" = "용대두";
+"端午节" = "단오절";
+"七夕" = "칠석";
+"中元节" = "중원절";
+"中秋节" = "중추절";
+"重阳节" = "중양절";
+"腊八节" = "납팔절";
+"除夕" = "섣달그믐";
+"清明节" = "청명절";
+
+/* Compact calendar captions */
+"short.元旦" = "새해";
+"short.情人节" = "밸런타인";
+"short.妇女节" = "여성의 날";
+"short.植树节" = "식목일";
+"short.劳动节" = "노동절";
+"short.青年节" = "청년절";
+"short.儿童节" = "어린이날";
+"short.建党节" = "창당일";
+"short.建军节" = "건군절";
+"short.教师节" = "스승의 날";
+"short.国庆节" = "국경절";
+"short.平安夜" = "성탄 전야";
+"short.圣诞节" = "성탄절";
+"short.春节" = "춘절";
+"short.元宵节" = "원소절";
+"short.龙抬头" = "용대두";
+"short.端午节" = "단오절";
+"short.七夕" = "칠석";
+"short.中元节" = "중원절";
+"short.中秋节" = "중추절";
+"short.重阳节" = "중양절";
+"short.腊八节" = "납팔절";
+"short.除夕" = "섣달그믐";
+"short.清明节" = "청명절";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "춘분";
+"谷雨" = "곡우";
+"立夏" = "입하";
+"小满" = "소만";
+"芒种" = "망종";
+"夏至" = "하지";
+"小暑" = "소서";
+"大暑" = "대서";
+"立秋" = "입추";
+"处暑" = "처서";
+"白露" = "백로";
+"秋分" = "추분";
+"寒露" = "한로";
+"霜降" = "상강";
+"立冬" = "입동";
+"小雪" = "소설";
+"大雪" = "대설";
+"冬至" = "동지";
+"小寒" = "소한";
+"大寒" = "대한";
+"立春" = "입춘";
+"雨水" = "우수";
+"惊蛰" = "경칩";

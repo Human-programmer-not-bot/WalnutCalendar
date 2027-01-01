@@ -31,9 +31,21 @@ else
     plist="$target/Contents/Info.plist"
     plutil -create xml1 "$plist"
     plutil -insert CFBundleIdentifier -string local.walnut.calendar.resources "$plist"
+    plutil -insert CFBundleDevelopmentRegion -string en "$plist"
     plutil -insert CFBundlePackageType -string BNDL "$plist"
 fi
 test -s "$target/Contents/Resources/Walnut.png"
+test -s "$target/Contents/Resources/PublicHolidays.json"
+test -s "$target/Contents/Resources/Holidays-LICENSE.txt"
+# Permission prompts and the app name are read from the main bundle.
+for strings in scripts/*.lproj/InfoPlist.strings; do
+    language=$(basename "$(dirname "$strings")")
+    mkdir -p "$contents/Resources/$language"
+    plutil -lint "$strings"
+    cp "$strings" "$contents/Resources/$language/"
+    test -s "$target/Contents/Resources/$language/Localizable.strings" ||
+        test -s "$target/Contents/Resources/$(echo "$language" | tr '[:upper:]' '[:lower:]')/Localizable.strings"
+done
 cp scripts/Info.plist "$contents/Info.plist"
 if [[ -n "${WALNUT_BUILD:-}" ]]; then
     [[ "$WALNUT_BUILD" =~ ^[1-9][0-9]*$ ]]

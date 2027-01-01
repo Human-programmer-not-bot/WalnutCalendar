@@ -2,14 +2,15 @@ import SwiftUI
 
 struct AgendaView: View {
     @ObservedObject var model: CalendarModel
+    private var strings: L10n { model.strings }
     let scale: CGFloat
-    private let calendar = Calendar.gregorian
+    private var calendar: Calendar { model.configuration.calendar }
 
     var body: some View {
         let selected = model.page.selected
         let month = model.page.month
-        let range = calendar.dateInterval(of: .month, for: month)!
-        let events = selected.map { model.agenda.events(on: $0) }
+        let range = model.page.interval
+        let events = selected.map { model.agenda.events(on: $0, calendar: calendar) }
             ?? model.agenda.events.filter { $0.overlaps(range) }
         VStack(spacing: 0) {
             Group {
@@ -17,19 +18,28 @@ struct AgendaView: View {
                     Text(String(calendar.component(.day, from: selected)))
                         .font(.custom("Baskerville", size: 176 * scale))
                 } else {
-                    Text("\(calendar.component(.month, from: month))月")
-                        .font(.song(108 * scale))
+                    Text(calendar.identifier == .chinese ? LunarDate(month, calendar: calendar, strings: strings).month :
+                            month.formatted(calendar.dateStyle.month(.abbreviated)))
+                        .font(.song(108 * scale)).lineLimit(1).minimumScaleFactor(0.65)
                 }
             }
                 .foregroundStyle(LinearGradient(colors: [.cream, .gold, Color(rgb: 0xe8ac58), .cream],
                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
                 .shadow(color: .black.opacity(0.8), radius: 1.5, x: 1, y: 2)
                 .frame(height: 164 * scale)
-            Text(selected.map(calendar.weekdayName) ?? "\(calendar.component(.year, from: month))年")
-                .font(.song(37 * scale))
+            Group {
+                if let selected {
+                    Text(calendar.weekdayName(selected, locale: strings.locale))
+                } else {
+                    Text(calendar.identifier == .chinese ? String(LunarDate.year(of: month, calendar: calendar)) :
+                            month.formatted(calendar.dateStyle.year()))
+                }
+            }
+            .font(.song(37 * scale))
             if let details = selected.map({ model.dayNotes($0).details }), !details.isEmpty {
                 Text(details)
-                    .font(.song(22 * scale)).lineLimit(1).minimumScaleFactor(0.75)
+                    .font(.song(22 * scale)).lineLimit(2).minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center).help(details)
                     .foregroundStyle(Color.cream.opacity(0.92))
                     .padding(.top, 6 * scale)
             }
@@ -37,11 +47,11 @@ struct AgendaView: View {
                                              startPoint: .top, endPoint: .bottom))
                 .frame(height: 2.5).shadow(color: .black, radius: 1, y: 1)
                 .padding(.top, (selected == nil ? 35 : 20) * scale).padding(.bottom, 20 * scale)
-            Text(selected == nil ? "全月安排" : "当日安排").font(.song(32 * scale))
+            Text(selected == nil ? strings.text("agenda.month") : strings.text("agenda.day")).font(.song(32 * scale))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 14 * scale)
             if events.isEmpty {
                 Button { model.add() } label: {
-                    Label("添加日程", systemImage: "plus")
+                    Label(strings.text("agenda.add"), systemImage: "plus")
                         .font(.song(26 * scale)).foregroundStyle(Color.cream.opacity(0.82))
                         .padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -51,7 +61,7 @@ struct AgendaView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(events) { event in
-                            AgendaRow(event: event, date: selected, scale: scale) { model.editing = event }
+                            AgendaRow(event: event, strings: strings, date: selected, scale: scale) { model.editing = event }
                         }
                     }
                 }.id(model.page)
@@ -66,6 +76,7 @@ struct AgendaView: View {
 
 private struct AgendaRow: View {
     let event: Appointment
+    let strings: L10n
     let date: Date?
     let scale: CGFloat
     let edit: () -> Void
@@ -74,28 +85,30 @@ private struct AgendaRow: View {
     @ViewBuilder
     private var timeLabel: some View {
         if date == nil {
-            Text(event.start, format: .dateTime.month(.defaultDigits).day())
+            let calendar = strings.locale.calendar
+            Text(calendar.identifier == .chinese ? LunarDate(event.start, calendar: calendar, strings: strings).short :
+                    event.start.formatted(Date.FormatStyle(locale: strings.locale, calendar: calendar).month(.defaultDigits).day()))
                 .font(.song(25 * scale)).fixedSize()
         } else if event.origin?.allDay == true {
-            Text("全天").font(.song(26 * scale))
+            Text(strings.text("agenda.allDay")).font(.song(26 * scale))
         } else if let date, event.start < date {
-            Text("跨日").font(.song(26 * scale))
+            Text(strings.text("agenda.ongoing")).font(.song(26 * scale))
         } else {
-            Text(Calendar.gregorian.clockTime(event.start))
+            Text(Calendar.gregorian.clockTime(event.start, locale: strings.locale))
                 .font(.numeral(32 * scale)).fixedSize()
         }
     }
 
     private var helpText: String {
-        [event.title, event.displayTime, event.origin?.calendarName ?? "仅此 Mac"].joined(separator: "\n")
+        [event.displayTitle(in: strings), event.displayTime(in: strings), event.origin?.calendarName ?? strings.text("calendar.local")].joined(separator: "\n")
     }
 
     var body: some View {
         Button(action: edit) {
             HStack(spacing: 16 * scale) {
                 Stud(tag: event.tag, size: 15 * scale)
-                timeLabel
-                Text(event.title).font(.song(29 * scale)).lineLimit(1)
+                timeLabel.lineLimit(1)
+                Text(event.displayTitle(in: strings)).font(.song(29 * scale)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(8 * scale)
@@ -108,17 +121,29 @@ private struct AgendaRow: View {
 }
 
 private extension Appointment {
-    var displayTime: String {
-        guard origin?.allDay == true else { return start.formatted() + " – " + end.formatted() }
+    func displayTime(in strings: L10n) -> String {
+        guard origin?.allDay == true else {
+            return strings.date(start, style: .numeric, time: .shortened) + " – "
+                + strings.date(end, style: .numeric, time: .shortened)
+        }
         let last = end.addingTimeInterval(-1)
-        let firstDay = start.formatted(date: .abbreviated, time: .omitted)
-        if Calendar.gregorian.isDate(start, inSameDayAs: last) { return firstDay + " 全天" }
-        return firstDay + " – " + last.formatted(date: .abbreviated, time: .omitted) + " 全天"
+        let firstDay = strings.date(start, style: .abbreviated)
+        let range = Calendar.gregorian.isDate(start, inSameDayAs: last)
+            ? firstDay : firstDay + " – " + strings.date(last, style: .abbreviated)
+        return strings.text("event.allDay", range)
+    }
+
+    func searchTime(in strings: L10n) -> String {
+        if origin?.allDay == true {
+            return strings.text("event.allDay", strings.date(start, style: .numeric))
+        }
+        return strings.date(start, style: .numeric, time: .shortened)
     }
 }
 
 struct Editor: View {
     @ObservedObject var model: CalendarModel
+    private var strings: L10n { model.strings }
     @State var draft: Appointment
     @State private var deleting = false
     @State private var saving = false
@@ -133,14 +158,15 @@ struct Editor: View {
     var body: some View {
         if let source = draft.origin, !source.editable {
             VStack(alignment: .leading, spacing: 14) {
-                Label("只读 · " + source.calendarName, systemImage: "lock").foregroundStyle(.secondary)
-                Text(draft.title).font(.title2.weight(.semibold)).lineLimit(4)
-                Text(draft.displayTime)
+                Label(strings.text("event.source", source.calendarName), systemImage: "lock").foregroundStyle(.secondary)
+                Text(draft.displayTitle(in: strings)).font(.title2.weight(.semibold)).lineLimit(4)
+                Text(draft.displayTime(in: strings))
+                AlternateDateLabel(model: model, date: draft.start)
                 if !draft.notes.isEmpty {
                     ScrollView { Text(draft.notes).frame(maxWidth: .infinity, alignment: .leading) }
                         .frame(maxHeight: 180)
                 }
-                Button("完成") { model.editing = nil }.keyboardShortcut(.defaultAction)
+                Button(strings.text("done")) { model.editing = nil }.keyboardShortcut(.defaultAction)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }.textSelection(.enabled).padding(24).frame(width: 425)
         } else {
@@ -150,54 +176,56 @@ struct Editor: View {
 
     private var editForm: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(existing ? "编辑日程" : "新建日程").font(.title2.weight(.semibold))
-            TextField("日程标题", text: $draft.title).font(.title3).focused($typing)
+            Text(existing ? strings.text("event.edit") : strings.text("event.new")).font(.title2.weight(.semibold))
+            TextField(strings.text("event.title"), text: $draft.title).font(.title3).focused($typing)
             Form {
                 if let source = draft.origin {
-                    LabeledContent("日历", value: source.calendarName)
+                    LabeledContent(strings.text("calendar"), value: source.calendarName)
                 } else if existing {
-                    LabeledContent("日历", value: "仅此 Mac")
+                    LabeledContent(strings.text("calendar"), value: strings.text("calendar.local"))
                 } else if model.preferences.connected {
-                    Picker("保存到", selection: $destination) {
-                        Text("仅此 Mac").tag("")
+                    Picker(strings.text("event.saveTo"), selection: $destination) {
+                        Text(strings.text("calendar.local")).tag("")
                         ForEach(model.destinations) { Text($0.name).tag($0.id) }
-                        if unavailable { Text("日历不可用，请重新选择").tag(destination) }
+                        if unavailable { Text(strings.text("event.unavailable")).tag(destination) }
                     }
                 }
-                DatePicker("开始", selection: Binding(get: { draft.start }, set: { date in
-                    let duration = max(60, draft.end.timeIntervalSince(draft.start))
-                    draft.start = date
-                    draft.end = date.addingTimeInterval(duration)
-                }), displayedComponents: [.date, .hourAndMinute])
-                DatePicker("结束", selection: $draft.end, displayedComponents: [.date, .hourAndMinute])
+                CalendarDateInput(model: model, date: draft.start, end: draft.end) {
+                    CalendarField(title: strings.text("event.start"), strings: strings, selection: Binding(get: { draft.start }, set: { date in
+                        let duration = max(60, draft.end.timeIntervalSince(draft.start))
+                        draft.start = date
+                        draft.end = date.addingTimeInterval(duration)
+                    }), time: true)
+                    CalendarField(title: strings.text("event.end"), strings: strings, selection: $draft.end, time: true)
+                }
                 if draft.end <= draft.start {
-                    Text("结束时间须晚于开始时间").foregroundStyle(.red)
+                    Text(strings.text("event.invalidEnd")).foregroundStyle(.red)
                 }
                 if destination.isEmpty { tagPicker }
             }
-            TextField("备注", text: $draft.notes, axis: .vertical).lineLimit(3...6)
-            if unavailable { Text("日历暂不可用，请检查日历来源。").foregroundStyle(.red) }
+            TextField(strings.text("event.notes"), text: $draft.notes, axis: .vertical).lineLimit(3...6)
+            if unavailable { Text(strings.text("event.checkSources")).foregroundStyle(.red) }
             if let failure { Text(failure).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 if existing {
-                    Button("删除日程", role: .destructive) { deleting = true }
+                    Button(strings.text("event.delete"), role: .destructive) { deleting = true }
                         .disabled(unavailable)
-                        .confirmationDialog(draft.origin == nil ? "确定删除这项日程？" : "从系统日历删除这项日程？删除操作会同步到其他关联设备。",
+                        .confirmationDialog(draft.origin == nil ? strings.text("event.confirmLocal") : strings.text("event.confirmRemote"),
                                             isPresented: $deleting, titleVisibility: .visible) {
-                            Button("删除", role: .destructive) { commit { try await model.remove(draft) } }
-                            Button("取消", role: .cancel) {}
+                            Button(strings.text("delete"), role: .destructive) { commit { try await model.remove(draft) } }
+                            Button(strings.text("cancel"), role: .cancel) {}
                         }
                 }
                 Spacer()
                 if saving { ProgressView().controlSize(.small) }
-                Button("取消") { model.editing = nil }.keyboardShortcut(.cancelAction)
-                Button("保存") {
+                Button(strings.text("cancel")) { model.editing = nil }.keyboardShortcut(.cancelAction)
+                Button(strings.text("save")) {
                     draft.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
                     commit { try await model.commit(draft, destination: destination) }
                 }.keyboardShortcut(.defaultAction).disabled(!draft.valid || unavailable)
             }
         }
-        .padding(24).frame(width: 425)
+        .padding(24).frame(width: 510)
         .disabled(saving).interactiveDismissDisabled(saving)
         .onAppear {
             destination = draft.origin?.calendarID ?? (existing ? "" : model.preferences.destination)
@@ -206,14 +234,14 @@ struct Editor: View {
     }
 
     private var tagPicker: some View {
-        LabeledContent("标记") {
+        LabeledContent(strings.text("event.tag")) {
             HStack(spacing: 10) {
                 ForEach(Tag.allCases, id: \.self) { tag in
                     Button { draft.tag = tag } label: {
                         Circle().fill(tag.tint).frame(width: 21, height: 21)
                             .overlay { if tag == draft.tag { Image(systemName: "checkmark").foregroundStyle(.white) } }
                     }
-                    .buttonStyle(.plain).help(tag.rawValue).accessibilityLabel(tag.rawValue)
+                    .buttonStyle(.plain).help(strings.text(tag.rawValue)).accessibilityLabel(strings.text(tag.rawValue))
                 }
             }.padding(.vertical, 5)
         }
@@ -228,7 +256,7 @@ struct Editor: View {
                 try await action()
                 model.editing = nil
             } catch {
-                failure = "无法写入日程。\(error.localizedDescription)"
+                failure = strings.text("error.write", strings.message(for: error))
             }
         }
     }
@@ -236,23 +264,24 @@ struct Editor: View {
 
 struct SearchView: View {
     @ObservedObject var model: CalendarModel
+    private var strings: L10n { model.strings }
     @State private var query = ""
     @FocusState private var typing: Bool
 
     var body: some View {
-        let matches = model.agenda.matching(query)
+        let matches = model.agenda.matching(query, strings: strings)
         VStack(spacing: 14) {
             HStack {
-                TextField("搜索标题或备注", text: $query).focused($typing).controlSize(.large)
-                Button("取消") { model.search = false }.keyboardShortcut(.cancelAction)
+                TextField(strings.text("search.prompt"), text: $query).focused($typing).controlSize(.large)
+                Button(strings.text("cancel")) { model.search = false }.keyboardShortcut(.cancelAction)
             }
             if model.preferences.connected {
-                Text("系统日历搜索范围为当前浏览月份及前后各 12 个月").font(.caption).foregroundStyle(.secondary)
+                Text(strings.text("search.range")).font(.caption).foregroundStyle(.secondary)
             }
             if matches.isEmpty && model.refreshing {
-                ProgressView("正在加载日程…").frame(maxHeight: .infinity)
+                ProgressView(strings.text("search.loading")).frame(maxHeight: .infinity)
             } else if matches.isEmpty {
-                ContentUnavailableView("未找到日程", systemImage: "calendar")
+                ContentUnavailableView(strings.text("search.empty"), systemImage: "calendar")
             } else {
                 List(matches) { event in
                     Button {
@@ -261,10 +290,9 @@ struct SearchView: View {
                     } label: {
                         HStack {
                             Stud(tag: event.tag)
-                            Text(event.title).lineLimit(1)
+                            Text(event.displayTitle(in: strings)).lineLimit(1)
                             Spacer()
-                            Text(event.start.formatted(date: .numeric, time: event.origin?.allDay == true ? .omitted : .shortened)
-                                 + (event.origin?.allDay == true ? " 全天" : ""))
+                            Text(event.searchTime(in: strings))
                                 .foregroundStyle(.secondary)
                         }.padding(.vertical, 6).contentShape(Rectangle())
                     }.buttonStyle(.plain)
@@ -276,13 +304,72 @@ struct SearchView: View {
     }
 }
 
+/// Changing the field calendar only reformats the existing Date bindings.
+private struct CalendarDateInput<Fields: View>: View {
+    @ObservedObject var model: CalendarModel
+    let date: Date
+    var end: Date? = nil
+    @ViewBuilder let fields: () -> Fields
+    @State private var selection: CalendarSystem?
+
+    private var options: [CalendarSystem] {
+        var result = [model.configuration.primary]
+        if let alternate = model.configuration.annotations.alternate {
+            result.append(.matching(alternate.identifier))
+        }
+        if !result.contains(.gregorian) { result.append(.gregorian) }
+        return result
+    }
+
+    var body: some View {
+        let systems = options
+        let system = selection.flatMap { systems.contains($0) ? $0 : nil } ?? model.configuration.primary
+        let calendar = system == model.configuration.primary ? model.configuration.calendar :
+            system.calendar(in: model.strings.locale)
+        if systems.count > 1 {
+            Picker(model.strings.text("calendar.input"), selection: Binding(get: { system }, set: { selection = $0 })) {
+                ForEach(systems, id: \.self) { option in
+                    Text(option.name(in: model.strings)).tag(option)
+                }
+            }.pickerStyle(.menu)
+        }
+        fields()
+            .environment(\.calendar, calendar)
+            .environment(\.locale, calendar.locale ?? model.strings.locale)
+            .id(system)
+        let comparison = system == model.configuration.primary ? model.configuration.annotations.alternate :
+            model.configuration.calendar
+        if let other = comparison {
+            let last = end.flatMap { other.isDate($0, inSameDayAs: date) ? nil : $0 }
+            let range = model.strings.fullDate(date, calendar: other)
+                + (last.map { " – " + model.strings.fullDate($0, calendar: other) } ?? "")
+            Text(range).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct AlternateDateLabel: View {
+    let model: CalendarModel
+    let date: Date
+
+    var body: some View {
+        if let other = model.configuration.annotations.alternate {
+            Text(model.strings.fullDate(date, calendar: other))
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
 struct DateJump: View {
     @ObservedObject var model: CalendarModel
+    private var strings: L10n { model.strings }
     @State private var date = Date()
     var body: some View {
         VStack(spacing: 14) {
-            DatePicker("跳转到", selection: $date, displayedComponents: .date)
-            Button("前往") { model.select(date); model.jump = false }
+            CalendarDateInput(model: model, date: date) {
+                CalendarField(title: strings.text("calendar.jumpTo"), strings: strings, selection: $date, time: false)
+            }
+            Button(strings.text("calendar.go")) { model.select(date); model.jump = false }
                 .keyboardShortcut(.defaultAction)
         }.padding(18).onAppear { date = model.page.selected ?? model.page.month }
     }

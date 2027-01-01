@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "胡桃日曆";
+"ok" = "好";
+"done" = "完成";
+"cancel" = "取消";
+"save" = "儲存";
+"delete" = "刪除";
+"calendar" = "行事曆";
+"calendar.local" = "在我的 Mac 上";
+
+/* Menu and toolbar */
+"update.check" = "檢查更新項目…";
+"update.automatic" = "自動檢查更新項目";
+"update.install" = "自動下載並安裝更新項目";
+"calendar.today" = "今天";
+"calendar.previous" = "上個月";
+"calendar.next" = "下個月";
+"calendar.settings" = "行事曆設定";
+"calendar.jump" = "跳至日期";
+"calendar.jumpTo" = "跳至";
+"calendar.go" = "前往";
+"calendar.search" = "搜尋行程";
+"calendar.hideSidebar" = "隱藏行程側邊欄";
+"calendar.showSidebar" = "顯示行程側邊欄";
+"window.close" = "關閉視窗";
+"window.minimize" = "將視窗縮到最小";
+"display.menuBar" = "在選單列顯示";
+"menu.show" = "顯示行事曆";
+"menu.hide" = "隱藏行事曆";
+"menu.today" = "回到今天";
+"menu.quit" = "結束%@";
+"menu.display" = "顯示設定…";
+"menu.sources" = "行事曆來源與同步…";
+"help.settings" = "顯示設定與行事曆同步 ⇧⌘D";
+"help.sources" = "行事曆來源與同步 ⌘,";
+"help.today" = "回到今天 ⌘T";
+"help.search" = "搜尋行程 ⌘F";
+"help.new" = "新增行程 ⌘N";
+
+/* Display settings */
+"region.title" = "國家或地區";
+"region.search" = "搜尋地區或輸入代碼";
+"region.empty" = "找不到符合的國家或地區";
+"region.autoValue" = "自動（%@）";
+"region.weekStart" = "每週第一天";
+"region.clock" = "時間格式";
+"region.12" = "12 小時制";
+"region.24" = "24 小時制";
+"region.on" = "開啟";
+"region.off" = "關閉";
+"region.reset" = "還原地區預設設定";
+"holidays.observed" = "補休";
+"holidays.title" = "公眾假期";
+"holidays.other" = "其他地區假期";
+"holidays.follow" = "跟隨目前地區（%@）";
+"holidays.pinned" = "固定顯示的地區（可複選）";
+"holidays.unavailable" = "%@ 暫無 %@ 年的資料";
+"holidays.help" = "內建 2021–2032 年的公眾假期，涵蓋年份依地區而異。中國大陸節日和調休請在上一頁設定。";
+"display.language" = "語言";
+"language.system" = "跟隨系統";
+"calendar.input" = "輸入曆法";
+"calendar.primary" = "主要曆法";
+"calendar.alternate" = "輔助曆法";
+"display.lunar" = "農曆";
+"display.festivals" = "中國節日與節氣";
+"display.schedule" = "休假／補班標記";
+"display.dots" = "行程圓點";
+"display.sidebar" = "右側行程欄";
+
+/* Agenda and editor */
+"agenda.month" = "整月行程";
+"agenda.day" = "當日行程";
+"agenda.add" = "加入行程";
+"agenda.allDay" = "整天";
+"agenda.ongoing" = "跨日";
+"event.readOnly" = "唯讀";
+"event.edit" = "編輯行程";
+"event.new" = "新增行程";
+"event.title" = "行程標題";
+"event.saveTo" = "儲存至";
+"event.unavailable" = "行事曆無法使用，請重新選擇";
+"event.start" = "開始";
+"event.end" = "結束";
+"event.invalidEnd" = "結束時間必須晚於開始時間。";
+"event.notes" = "備註";
+"event.checkSources" = "行事曆暫時無法使用，請檢查行事曆來源。";
+"event.delete" = "刪除行程";
+"event.confirmLocal" = "確定要刪除此行程嗎？";
+"event.confirmRemote" = "要從系統行事曆刪除此行程嗎？其他同步中的裝置也會刪除此行程。";
+"event.tag" = "標記";
+"event.untitled" = "未命名";
+"search.prompt" = "搜尋標題或備註";
+"search.range" = "系統行事曆的搜尋範圍為目前顯示的月份及前後各 12 個月。";
+"search.loading" = "正在載入行程…";
+"search.empty" = "找不到行程";
+
+/* Calendar sources */
+"sources.title" = "行事曆來源與同步";
+"sources.refresh" = "重新整理";
+"sources.system" = "系統行事曆";
+"sources.confirm" = "確認行事曆取用權限";
+"sources.permissions" = "打開行事曆隱私權設定";
+"sources.intro" = "連接後即可選擇這部 Mac 上的 iCloud 行事曆和訂閱的假日行事曆。讀取行程需要完整取用權限。現有的本機行程不會自動上傳。";
+"sources.connect" = "連接系統行事曆";
+"sources.select" = "勾選要顯示的行事曆。若要與 iPhone 同步，請在兩部裝置上使用相同的 Apple 帳號並開啟 iCloud 行事曆。";
+"sources.empty" = "沒有可用的行事曆，請先在 Mac 的「行事曆」中加入帳號。";
+"sources.holidays" = "用於顯示假日";
+"sources.subscribed" = "訂閱 · 唯讀";
+"sources.default" = "新行程預設儲存至";
+"sources.unavailable" = "來源無法使用，請重新選擇";
+"sources.defaultHelp" = "勾選可寫入的 iCloud 行事曆後，即可在這裡將它設為預設儲存位置。";
+"sources.subscriptions" = "訂閱假日行事曆";
+"sources.holidayPicker" = "日期下方的假期（可複選）";
+"sources.fallback" = "訂閱暫時無法使用";
+"sources.holidayHelp" = "所選行事曆的標題會顯示在日期下方，不會重複列為行程。可在顯示設定中分別開關訂閱和中國節日。";
+"sources.instructions" = "在「行事曆」中選擇「檔案 → 新增行事曆訂閱項目」，或在下方輸入可信任的 webcal 連結。將位置設為 iCloud，確認訂閱後回到這裡重新整理。";
+"sources.open" = "打開行事曆";
+"sources.subscribe" = "前往訂閱";
+"sources.openFailed" = "無法打開行事曆，請在「行事曆」中手動訂閱。";
+"sources.disconnect" = "中斷連線";
+"sources.disconnectHelp" = "中斷連線只會清除此 App 的來源選擇和記憶體中的資料。系統訂閱、權限和行程都會保留。";
+
+/* Errors */
+"error.storage" = "行程儲存錯誤";
+"error.busy" = "其他視窗正在儲存行程，請稍後再試。";
+"error.conflict" = "此行程已在其他視窗中修改或刪除。請先複製你的修改內容，再結束並重新打開胡桃日曆。";
+"error.consent" = "請確認系統行事曆的取用權限。已保留原本的行事曆來源選擇。";
+"error.denied" = "請在「系統設定 → 隱私權與安全性 → 行事曆」中允許胡桃日曆完整取用。";
+"error.unavailable" = "此行事曆已無法寫入或使用，請重新整理行事曆來源。";
+"error.changed" = "此行程已在其他裝置上修改或刪除。請關閉編輯視窗，重新整理後再試。";
+"error.read" = "無法讀取行程，已暫停寫入以保護原始檔案。\n%@\n%@";
+"error.write" = "無法儲存行程。%@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ 整天";
+"event.source" = "唯讀 · %@";
+"events.one" = "%ld 項行程";
+"events.other" = "%ld 項行程";
+"date.today" = "今天，%@";
+"date.separator" = "，";
+
+/* Tag keys match the persisted values */
+"琥珀" = "琥珀";
+"苔绿" = "苔綠";
+"朱红" = "朱紅";
+"湖蓝" = "湖藍";
+"梅紫" = "梅紫";
+
+/* Day annotations */
+"schedule.off" = "放假";
+"schedule.work" = "補班";
+"schedule.offBadge" = "休";
+"schedule.workBadge" = "班";
+"date.year" = "年";
+"date.month" = "月";
+"date.day" = "日";
+"lunar.month" = "%@月";
+"lunar.leapMonth" = "閏%@月";
+"lunar.details" = "農曆%@";
+"lunar.date" = "%@%@";
+"lunar.leapDate" = "閏%@%@";
+"lunar.short" = "%@%@";
+"lunar.shortLeap" = "閏%@";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "元旦";
+"情人节" = "情人節";
+"妇女节" = "婦女節";
+"植树节" = "植樹節";
+"劳动节" = "勞動節";
+"青年节" = "青年節";
+"儿童节" = "兒童節";
+"建党节" = "建黨節";
+"建军节" = "建軍節";
+"教师节" = "教師節";
+"国庆节" = "國慶節";
+"平安夜" = "平安夜";
+"圣诞节" = "聖誕節";
+"春节" = "春節";
+"元宵节" = "元宵節";
+"龙抬头" = "龍抬頭";
+"端午节" = "端午節";
+"七夕" = "七夕";
+"中元节" = "中元節";
+"中秋节" = "中秋節";
+"重阳节" = "重陽節";
+"腊八节" = "臘八節";
+"除夕" = "除夕";
+"清明节" = "清明節";
+
+/* Compact calendar captions */
+"short.元旦" = "元旦";
+"short.情人节" = "情人節";
+"short.妇女节" = "婦女節";
+"short.植树节" = "植樹節";
+"short.劳动节" = "勞動節";
+"short.青年节" = "青年節";
+"short.儿童节" = "兒童節";
+"short.建党节" = "建黨節";
+"short.建军节" = "建軍節";
+"short.教师节" = "教師節";
+"short.国庆节" = "國慶節";
+"short.平安夜" = "平安夜";
+"short.圣诞节" = "聖誕節";
+"short.春节" = "春節";
+"short.元宵节" = "元宵節";
+"short.龙抬头" = "龍抬頭";
+"short.端午节" = "端午節";
+"short.七夕" = "七夕";
+"short.中元节" = "中元節";
+"short.中秋节" = "中秋節";
+"short.重阳节" = "重陽節";
+"short.腊八节" = "臘八節";
+"short.除夕" = "除夕";
+"short.清明节" = "清明節";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "春分";
+"谷雨" = "穀雨";
+"立夏" = "立夏";
+"小满" = "小滿";
+"芒种" = "芒種";
+"夏至" = "夏至";
+"小暑" = "小暑";
+"大暑" = "大暑";
+"立秋" = "立秋";
+"处暑" = "處暑";
+"白露" = "白露";
+"秋分" = "秋分";
+"寒露" = "寒露";
+"霜降" = "霜降";
+"立冬" = "立冬";
+"小雪" = "小雪";
+"大雪" = "大雪";
+"冬至" = "冬至";
+"小寒" = "小寒";
+"大寒" = "大寒";
+"立春" = "立春";
+"雨水" = "雨水";
+"惊蛰" = "驚蟄";

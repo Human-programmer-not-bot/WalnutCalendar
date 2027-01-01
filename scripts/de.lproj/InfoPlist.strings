@@ -1,0 +1,3 @@
+"CFBundleName" = "Walnusskalender";
+"CFBundleDisplayName" = "Walnusskalender";
+"NSCalendarsFullAccessUsageDescription" = "Zeigt Termine und Feiertagsabonnements aus den ausgewählten Kalendern einschließlich iCloud an und sichert deine Änderungen in einem bearbeitbaren Kalender deiner Wahl.";

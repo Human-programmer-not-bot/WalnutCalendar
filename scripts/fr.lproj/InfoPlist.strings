@@ -1,0 +1,3 @@
+"CFBundleName" = "Calendrier Noyer";
+"CFBundleDisplayName" = "Calendrier Noyer";
+"NSCalendarsFullAccessUsageDescription" = "Afficher les événements et les jours fériés des calendriers sélectionnés, y compris iCloud, et enregistrer vos modifications dans le calendrier modifiable de votre choix.";

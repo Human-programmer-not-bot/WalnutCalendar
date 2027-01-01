@@ -1,7 +1,17 @@
 import SwiftUI
 import Sparkle
 
+@MainActor
 private final class AppDelegate: NSObject, NSApplicationDelegate {
+    let menuBar = CalendarMenuBar()
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        menuBar.show()
+        return false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Use the signed bundle's artwork even when the Dock has cached an older build.
         guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
@@ -32,15 +42,16 @@ private final class CalendarUpdater: ObservableObject {
 
 private struct UpdateMenu: View {
     @ObservedObject var updates: CalendarUpdater
+    let strings: L10n
 
     var body: some View {
-        Button("检查更新…", action: updates.check)
+        Button(strings.text("update.check"), action: updates.check)
             .disabled(!updates.canCheck)
-        Toggle("自动检查更新", isOn: Binding(
+        Toggle(strings.text("update.automatic"), isOn: Binding(
             get: { updates.checks },
             set: { updates.updater.automaticallyChecksForUpdates = $0 }
         ))
-        Toggle("自动下载并安装更新", isOn: Binding(
+        Toggle(strings.text("update.install"), isOn: Binding(
             get: { updates.checks && updates.downloads },
             set: { updates.updater.automaticallyDownloadsUpdates = $0 }
         ))
@@ -55,10 +66,12 @@ struct WalnutApp: App {
     @StateObject private var updates = CalendarUpdater()
 
     var body: some Scene {
-        Window("胡桃日历", id: "calendar") {
-            CalendarView(model: model)
-                .environment(\.locale, Locale(identifier: "zh_CN"))
-                .environment(\.calendar, Calendar.gregorian)
+        let strings = model.strings
+        let menuBar = appDelegate.menuBar
+        Window(strings.text("app.name"), id: "calendar") {
+            CalendarView(model: model, menuBar: menuBar)
+                .environment(\.locale, strings.locale)
+                .environment(\.calendar, model.configuration.calendar)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1040, height: 662)
@@ -66,23 +79,23 @@ struct WalnutApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 if Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil {
-                    UpdateMenu(updates: updates)
+                    UpdateMenu(updates: updates, strings: strings)
                 }
             }
             CommandGroup(replacing: .newItem) {
-                Button("新建日程") { model.add() }.keyboardShortcut("n")
-                Button("搜索日程") { model.search = true }.keyboardShortcut("f")
+                Button(strings.text("event.new")) { menuBar.show(.newEvent) }.keyboardShortcut("n")
+                Button(strings.text("calendar.search")) { menuBar.show(.search) }.keyboardShortcut("f")
             }
-            CommandMenu("日历") {
-                Button("显示设置…") { model.showDisplaySettings = true }
+            CommandMenu(strings.text("calendar")) {
+                Button(strings.text("menu.display")) { menuBar.show(.settings) }
                     .keyboardShortcut("d", modifiers: [.command, .shift])
-                Button("日历来源与同步…") { model.openSources() }.keyboardShortcut(",")
+                Button(strings.text("menu.sources")) { menuBar.show(.sources) }.keyboardShortcut(",")
                 Divider()
-                Button("今天") { model.select(Date()) }.keyboardShortcut("t")
-                Button("上个月") { model.moveMonth(-1) }.keyboardShortcut(.leftArrow)
-                Button("下个月") { model.moveMonth(1) }.keyboardShortcut(.rightArrow)
+                Button(strings.text("calendar.today")) { menuBar.show(.today) }.keyboardShortcut("t")
+                Button(strings.text("calendar.previous")) { model.moveMonth(-1) }.keyboardShortcut(.leftArrow)
+                Button(strings.text("calendar.next")) { model.moveMonth(1) }.keyboardShortcut(.rightArrow)
                 Divider()
-                Button(model.display.sidebar ? "隐藏日程栏" : "显示日程栏") { model.display.sidebar.toggle() }
+                Button(model.display.sidebar ? strings.text("calendar.hideSidebar") : strings.text("calendar.showSidebar")) { model.display.sidebar.toggle() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
             }
         }

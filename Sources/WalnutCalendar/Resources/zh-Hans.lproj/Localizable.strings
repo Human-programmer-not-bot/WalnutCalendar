@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "胡桃日历";
+"ok" = "好";
+"done" = "完成";
+"cancel" = "取消";
+"save" = "保存";
+"delete" = "删除";
+"calendar" = "日历";
+"calendar.local" = "仅此 Mac";
+
+/* Menu and toolbar */
+"update.check" = "检查更新…";
+"update.automatic" = "自动检查更新";
+"update.install" = "自动下载并安装更新";
+"calendar.today" = "今天";
+"calendar.previous" = "上个月";
+"calendar.next" = "下个月";
+"calendar.settings" = "日历设置";
+"calendar.jump" = "跳转到日期";
+"calendar.jumpTo" = "跳转到";
+"calendar.go" = "前往";
+"calendar.search" = "搜索日程";
+"calendar.hideSidebar" = "隐藏日程栏";
+"calendar.showSidebar" = "显示日程栏";
+"window.close" = "关闭窗口";
+"window.minimize" = "最小化窗口";
+"display.menuBar" = "在菜单栏显示";
+"menu.show" = "显示日历";
+"menu.hide" = "隐藏日历";
+"menu.today" = "回到今天";
+"menu.quit" = "退出%@";
+"menu.display" = "显示设置…";
+"menu.sources" = "日历来源与同步…";
+"help.settings" = "显示设置与日历同步 ⇧⌘D";
+"help.sources" = "日历来源与同步 ⌘,";
+"help.today" = "回到今天 ⌘T";
+"help.search" = "搜索日程 ⌘F";
+"help.new" = "新建日程 ⌘N";
+
+/* Display settings */
+"region.title" = "国家或地区";
+"region.search" = "搜索地区或输入代码";
+"region.empty" = "未找到匹配的国家或地区";
+"region.autoValue" = "自动（%@）";
+"region.weekStart" = "每周第一天";
+"region.clock" = "时间格式";
+"region.12" = "12 小时制";
+"region.24" = "24 小时制";
+"region.on" = "开启";
+"region.off" = "关闭";
+"region.reset" = "恢复地区默认设置";
+"holidays.observed" = "补休";
+"holidays.title" = "公共假日";
+"holidays.other" = "其他地区假日";
+"holidays.follow" = "跟随当前地区（%@）";
+"holidays.pinned" = "固定显示的地区（可多选）";
+"holidays.unavailable" = "%@ 暂无 %@ 年的数据";
+"holidays.help" = "内置 2021–2032 年的公共假日，覆盖年份因地区而异。中国大陆节日和调休请在上一级设置。";
+"display.language" = "语言";
+"language.system" = "跟随系统";
+"calendar.input" = "输入历法";
+"calendar.primary" = "主历法";
+"calendar.alternate" = "辅助历法";
+"display.lunar" = "农历";
+"display.festivals" = "中国节日与节气";
+"display.schedule" = "休 / 班标记";
+"display.dots" = "活动圆点";
+"display.sidebar" = "右侧日程栏";
+
+/* Agenda and editor */
+"agenda.month" = "全月安排";
+"agenda.day" = "当日安排";
+"agenda.add" = "添加日程";
+"agenda.allDay" = "全天";
+"agenda.ongoing" = "跨日";
+"event.readOnly" = "只读";
+"event.edit" = "编辑日程";
+"event.new" = "新建日程";
+"event.title" = "日程标题";
+"event.saveTo" = "保存到";
+"event.unavailable" = "日历不可用，请重新选择";
+"event.start" = "开始";
+"event.end" = "结束";
+"event.invalidEnd" = "结束时间须晚于开始时间";
+"event.notes" = "备注";
+"event.checkSources" = "日历暂不可用，请检查日历来源。";
+"event.delete" = "删除日程";
+"event.confirmLocal" = "确定删除这项日程？";
+"event.confirmRemote" = "从系统日历删除这项日程？删除操作会同步到其他关联设备。";
+"event.tag" = "标记";
+"event.untitled" = "无标题";
+"search.prompt" = "搜索标题或备注";
+"search.range" = "系统日历搜索范围为当前浏览月份及前后各 12 个月";
+"search.loading" = "正在加载日程…";
+"search.empty" = "未找到日程";
+
+/* Calendar sources */
+"sources.title" = "日历来源与同步";
+"sources.refresh" = "刷新";
+"sources.system" = "系统日历";
+"sources.confirm" = "确认日历访问权限";
+"sources.permissions" = "打开日历权限设置";
+"sources.intro" = "连接后可选择 Mac 上的 iCloud 日历和节假日订阅。读取日程需要系统的完全访问权限。已有本地日程不会自动上传。";
+"sources.connect" = "连接系统日历";
+"sources.select" = "勾选要显示的日历。若要与 iPhone 同步，请在两台设备上开启同一 Apple 账户的 iCloud 日历。";
+"sources.empty" = "没有可用日历，请先在 Mac 的「日历」中添加账户。";
+"sources.holidays" = "用于节假日";
+"sources.subscribed" = "订阅 · 只读";
+"sources.default" = "新日程默认保存到";
+"sources.unavailable" = "来源不可用，请重新选择";
+"sources.defaultHelp" = "选中可写的 iCloud 日历后，在这里将它设为默认保存位置。";
+"sources.subscriptions" = "节假日订阅";
+"sources.holidayPicker" = "日期下方的节假日（可多选）";
+"sources.fallback" = "订阅暂不可用";
+"sources.holidayHelp" = "所选日历的标题会显示在日期下方，不再重复列入日程。可在显示设置中单独开关订阅和中国节日。";
+"sources.instructions" = "在系统「日历」中选「文件 → 新建日历订阅」，或在下方输入可信的 webcal 链接。位置选 iCloud，确认订阅后回到这里刷新。";
+"sources.open" = "打开系统日历";
+"sources.subscribe" = "前往订阅";
+"sources.openFailed" = "无法打开系统日历，请在「日历」中手动订阅。";
+"sources.disconnect" = "断开连接";
+"sources.disconnectHelp" = "断开只清除本应用的来源选择和内存数据。系统订阅、权限和日程保持原样。";
+
+/* Errors */
+"error.storage" = "日程存储异常";
+"error.busy" = "其他窗口正在保存日程，请稍后重试。";
+"error.conflict" = "这项日程已在其他窗口修改或删除。请先保留你的修改，再退出并重新打开胡桃日历。";
+"error.consent" = "需要确认系统日历访问权限。已保留原来的日历来源选择。";
+"error.denied" = "请在系统设置的「隐私与安全性 → 日历」中允许胡桃日历完全访问。";
+"error.unavailable" = "该日历已不可写或不可用，请刷新日历来源。";
+"error.changed" = "这项日程已在其他设备变更或删除，请关闭编辑窗口并刷新后重试。";
+"error.read" = "无法读取日程，已暂停写入以保护原文件。\n%@\n%@";
+"error.write" = "无法写入日程。%@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ 全天";
+"event.source" = "只读 · %@";
+"events.one" = "%ld 项日程";
+"events.other" = "%ld 项日程";
+"date.today" = "今天，%@";
+"date.separator" = "，";
+
+/* Tag keys match the persisted values */
+"琥珀" = "琥珀";
+"苔绿" = "苔绿";
+"朱红" = "朱红";
+"湖蓝" = "湖蓝";
+"梅紫" = "梅紫";
+
+/* Day annotations */
+"schedule.off" = "放假";
+"schedule.work" = "补班";
+"schedule.offBadge" = "休";
+"schedule.workBadge" = "班";
+"date.year" = "年";
+"date.month" = "月";
+"date.day" = "日";
+"lunar.month" = "%@月";
+"lunar.leapMonth" = "闰%@月";
+"lunar.details" = "农历%@";
+"lunar.date" = "%@%@";
+"lunar.leapDate" = "闰%@%@";
+"lunar.short" = "%@%@";
+"lunar.shortLeap" = "闰%@";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "元旦";
+"情人节" = "情人节";
+"妇女节" = "妇女节";
+"植树节" = "植树节";
+"劳动节" = "劳动节";
+"青年节" = "青年节";
+"儿童节" = "儿童节";
+"建党节" = "建党节";
+"建军节" = "建军节";
+"教师节" = "教师节";
+"国庆节" = "国庆节";
+"平安夜" = "平安夜";
+"圣诞节" = "圣诞节";
+"春节" = "春节";
+"元宵节" = "元宵节";
+"龙抬头" = "龙抬头";
+"端午节" = "端午节";
+"七夕" = "七夕";
+"中元节" = "中元节";
+"中秋节" = "中秋节";
+"重阳节" = "重阳节";
+"腊八节" = "腊八节";
+"除夕" = "除夕";
+"清明节" = "清明节";
+
+/* Compact calendar captions */
+"short.元旦" = "元旦";
+"short.情人节" = "情人节";
+"short.妇女节" = "妇女节";
+"short.植树节" = "植树节";
+"short.劳动节" = "劳动节";
+"short.青年节" = "青年节";
+"short.儿童节" = "儿童节";
+"short.建党节" = "建党节";
+"short.建军节" = "建军节";
+"short.教师节" = "教师节";
+"short.国庆节" = "国庆节";
+"short.平安夜" = "平安夜";
+"short.圣诞节" = "圣诞节";
+"short.春节" = "春节";
+"short.元宵节" = "元宵节";
+"short.龙抬头" = "龙抬头";
+"short.端午节" = "端午节";
+"short.七夕" = "七夕";
+"short.中元节" = "中元节";
+"short.中秋节" = "中秋节";
+"short.重阳节" = "重阳节";
+"short.腊八节" = "腊八节";
+"short.除夕" = "除夕";
+"short.清明节" = "清明节";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "春分";
+"谷雨" = "谷雨";
+"立夏" = "立夏";
+"小满" = "小满";
+"芒种" = "芒种";
+"夏至" = "夏至";
+"小暑" = "小暑";
+"大暑" = "大暑";
+"立秋" = "立秋";
+"处暑" = "处暑";
+"白露" = "白露";
+"秋分" = "秋分";
+"寒露" = "寒露";
+"霜降" = "霜降";
+"立冬" = "立冬";
+"小雪" = "小雪";
+"大雪" = "大雪";
+"冬至" = "冬至";
+"小寒" = "小寒";
+"大寒" = "大寒";
+"立春" = "立春";
+"雨水" = "雨水";
+"惊蛰" = "惊蛰";

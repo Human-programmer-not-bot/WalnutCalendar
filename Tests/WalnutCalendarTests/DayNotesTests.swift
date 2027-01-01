@@ -3,11 +3,13 @@ import Testing
 @testable import WalnutCalendar
 
 struct DayNotesTests {
+    private let chinese = L10n(language: "zh-Hans")
+
     private func notes(_ year: Int, _ month: Int, _ day: Int, zone: Int = 8) -> DayNotes {
         var calendar = Calendar.gregorian
         calendar.timeZone = TimeZone(secondsFromGMT: 3600 * zone)!
         let date = calendar.date(from: DateComponents(year: year, month: month, day: day))!
-        return DayNotes(date, calendar: calendar)
+        return DayNotes(date, calendar: calendar, strings: chinese)
     }
 
     @Test func lunarHolidays() {
@@ -19,7 +21,7 @@ struct DayNotesTests {
         #expect(notes(2027, 2, 5).festivals == ["除夕"])
         #expect(notes(2027, 2, 6, zone: -8).lunar == "正月初一")
         #expect(notes(2027, 2, 6, zone: 13).lunar == "正月初一")
-        #expect(notes(2025, 7, 25).shortLunar == "闰六月")
+        #expect(notes(2025, 7, 25).shortAlternate == "闰六月")
         #expect(notes(2020, 10, 1).festivals == ["中秋节", "国庆节"])
         #expect(notes(2020, 10, 1).compactFestival == "中秋国庆")
     }
@@ -39,23 +41,23 @@ struct DayNotesTests {
 
     @Test func independentAnnotations() throws {
         let day = try #require(Calendar.gregorian.date(from: DateComponents(year: 2026, month: 2, day: 17)))
-        var options = CalendarDisplay()
-        options.lunar = false
-        let holiday = DayNotes(day, display: options)
-        #expect(holiday.shortLunar.isEmpty)
+        var options = DayAnnotations()
+        options.alternate = nil
+        let holiday = DayNotes(day, display: options, strings: chinese)
+        #expect(holiday.shortAlternate.isEmpty)
         #expect(holiday.compactFestival == "春节")
         #expect(holiday.details == "春节 · 放假")
 
         options.festivals = false
-        #expect(DayNotes(day, subscribed: ["自定义节日"], display: options).details == "放假")
+        #expect(DayNotes(day, subscribed: ["自定义节日"], display: options, showSubscriptions: false, strings: chinese).details == "放假")
         options.schedule = false
-        let plain = DayNotes(day, subscribed: ["补班"], display: options)
+        let plain = DayNotes(day, subscribed: ["补班"], display: options, strings: chinese)
         #expect(plain.details.isEmpty)
         #expect(plain.schedule == nil)
 
-        options.lunar = true
-        let lunar = DayNotes(day, display: options)
-        #expect(lunar.shortLunar == "正月")
+        options.alternate = Calendar(identifier: .chinese)
+        let lunar = DayNotes(day, display: options, strings: chinese)
+        #expect(lunar.shortAlternate == "正月")
         #expect(lunar.details == "农历正月初一")
     }
 }

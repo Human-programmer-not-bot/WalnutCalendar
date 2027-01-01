@@ -37,12 +37,14 @@ struct CalendarTests {
     }
 
     @Test func referenceMonth() {
-        let month = Month(containing: date(2026, 12, 29))
+        var monday = cal
+        monday.firstWeekday = 2
+        let month = Month(containing: date(2026, 12, 29), calendar: monday)
         #expect(month.days.count == 35)
         #expect(month.days.first == date(2026, 11, 30))
         #expect(month.days.last == date(2027, 1, 3))
         #expect(month.days[29] == date(2026, 12, 29))
-        #expect(cal.weekdayName(month.days[29]) == "星期二")
+        #expect(cal.weekdayName(month.days[29], locale: Locale(identifier: "zh_CN")) == "星期二")
     }
 
     @Test func onlyTodayGetsLacquer() {
@@ -75,7 +77,9 @@ struct CalendarTests {
     @Test func leapAndSixWeeks() {
         let feb = Month(containing: date(2024, 2, 1))
         #expect(feb.days.filter(feb.contains).count == 29)
-        let aug = Month(containing: date(2026, 8, 1))
+        var monday = cal
+        monday.firstWeekday = 2
+        let aug = Month(containing: date(2026, 8, 1), calendar: monday)
         #expect(aug.days.count == 42)
         #expect(aug.days.last == date(2026, 9, 6))
     }
@@ -89,8 +93,9 @@ struct CalendarTests {
     }
 
     @Test func clockUsesTwoDigits() {
-        #expect(cal.clockTime(date(2026, 12, 29, 12)) == "12:00")
-        #expect(cal.clockTime(date(2026, 12, 29, 9).addingTimeInterval(300)) == "09:05")
+        let locale = Locale(identifier: "en_GB")
+        #expect(cal.clockTime(date(2026, 12, 29, 12), locale: locale) == "12:00")
+        #expect(cal.clockTime(date(2026, 12, 29, 9).addingTimeInterval(300), locale: locale) == "09:05")
     }
 
     @MainActor @Test func localStorage() throws {

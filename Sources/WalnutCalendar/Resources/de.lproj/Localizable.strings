@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "Walnusskalender";
+"ok" = "OK";
+"done" = "Fertig";
+"cancel" = "Abbrechen";
+"save" = "Sichern";
+"delete" = "Löschen";
+"calendar" = "Kalender";
+"calendar.local" = "Auf meinem Mac";
+
+/* Menu and toolbar */
+"update.check" = "Nach Updates suchen…";
+"update.automatic" = "Automatisch nach Updates suchen";
+"update.install" = "Updates automatisch laden und installieren";
+"calendar.today" = "Heute";
+"calendar.previous" = "Vorheriger Monat";
+"calendar.next" = "Nächster Monat";
+"calendar.settings" = "Kalendereinstellungen";
+"calendar.jump" = "Zu Datum gehen";
+"calendar.jumpTo" = "Datum";
+"calendar.go" = "Öffnen";
+"calendar.search" = "Termine suchen";
+"calendar.hideSidebar" = "Seitenleiste ausblenden";
+"calendar.showSidebar" = "Seitenleiste einblenden";
+"window.close" = "Fenster schließen";
+"window.minimize" = "Fenster minimieren";
+"display.menuBar" = "In der Menüleiste anzeigen";
+"menu.show" = "Kalender einblenden";
+"menu.hide" = "Kalender ausblenden";
+"menu.today" = "Zum heutigen Tag";
+"menu.quit" = "%@ beenden";
+"menu.display" = "Anzeigeeinstellungen…";
+"menu.sources" = "Kalender und Synchronisierung…";
+"help.settings" = "Anzeige und Kalendersynchronisierung ⇧⌘D";
+"help.sources" = "Kalender und Synchronisierung ⌘,";
+"help.today" = "Zu heute wechseln ⌘T";
+"help.search" = "Termine suchen ⌘F";
+"help.new" = "Neuer Termin ⌘N";
+
+/* Display settings */
+"region.title" = "Land oder Region";
+"region.search" = "Nach Name oder Ländercode suchen";
+"region.empty" = "Kein passendes Land oder Gebiet gefunden";
+"region.autoValue" = "Auto (%@)";
+"region.weekStart" = "Wochenbeginn";
+"region.clock" = "Zeitformat";
+"region.12" = "12 Stunden";
+"region.24" = "24 Stunden";
+"region.on" = "Ein";
+"region.off" = "Aus";
+"region.reset" = "Regionale Standardwerte wiederherstellen";
+"holidays.observed" = "Ersatzruhetag";
+"holidays.title" = "Feiertage";
+"holidays.other" = "Feiertage anderer Regionen";
+"holidays.follow" = "Aktueller Region folgen (%@)";
+"holidays.pinned" = "Diese Regionen immer anzeigen";
+"holidays.unavailable" = "Keine Daten für %@ im Jahr %@";
+"holidays.help" = "Feiertage von 2021 bis 2032, je nach Region. Feiertage und Ausgleichsarbeitstage für Festlandchina lassen sich auf der vorherigen Seite einstellen.";
+"display.language" = "Sprache";
+"language.system" = "Systemstandard";
+"calendar.input" = "Eingabekalender";
+"calendar.primary" = "Hauptkalender";
+"calendar.alternate" = "Zweitkalender";
+"display.lunar" = "Chinesischer Mondkalender";
+"display.festivals" = "Chinesische Feste und Sonnenperioden";
+"display.schedule" = "Freie Tage und Arbeitstage";
+"display.dots" = "Terminpunkte";
+"display.sidebar" = "Terminleiste";
+
+/* Agenda and editor */
+"agenda.month" = "Monatstermine";
+"agenda.day" = "Tagestermine";
+"agenda.add" = "Termin hinzufügen";
+"agenda.allDay" = "Ganztägig";
+"agenda.ongoing" = "Mehrtägig";
+"event.readOnly" = "Schreibgeschützt";
+"event.edit" = "Termin bearbeiten";
+"event.new" = "Neuer Termin";
+"event.title" = "Titel des Termins";
+"event.saveTo" = "Sichern in";
+"event.unavailable" = "Anderen Kalender wählen";
+"event.start" = "Beginn";
+"event.end" = "Ende";
+"event.invalidEnd" = "Das Ende muss nach dem Beginn liegen.";
+"event.notes" = "Notizen";
+"event.checkSources" = "Kalender nicht verfügbar. Prüfe die Kalenderquellen.";
+"event.delete" = "Termin löschen";
+"event.confirmLocal" = "Diesen Termin löschen?";
+"event.confirmRemote" = "Diesen Termin aus dem Systemkalender löschen? Er wird auch auf deinen anderen synchronisierten Geräten gelöscht.";
+"event.tag" = "Farbe";
+"event.untitled" = "Ohne Titel";
+"search.prompt" = "Titel oder Notizen durchsuchen";
+"search.range" = "Die Suche im Systemkalender umfasst den angezeigten Monat sowie die 12 Monate davor und danach.";
+"search.loading" = "Termine werden geladen…";
+"search.empty" = "Keine Termine gefunden";
+
+/* Calendar sources */
+"sources.title" = "Kalender und Synchronisierung";
+"sources.refresh" = "Aktualisieren";
+"sources.system" = "Systemkalender";
+"sources.confirm" = "Kalenderzugriff bestätigen";
+"sources.permissions" = "Datenschutzeinstellungen für Kalender öffnen";
+"sources.intro" = "Nach dem Verbinden kannst du iCloud-Kalender und abonnierte Feiertagskalender auf diesem Mac auswählen. Zum Lesen der Termine ist Vollzugriff erforderlich. Lokale Termine werden nicht automatisch hochgeladen.";
+"sources.connect" = "Mit Kalender verbinden";
+"sources.select" = "Wähle die Kalender aus, die du anzeigen möchtest. Aktiviere für die Synchronisierung mit dem iPhone auf beiden Geräten die iCloud-Kalender mit demselben Apple Account.";
+"sources.empty" = "Keine Kalender verfügbar. Füge in der App „Kalender“ auf dem Mac einen Account hinzu.";
+"sources.holidays" = "Für Feiertage";
+"sources.subscribed" = "Abo · Schreibgeschützt";
+"sources.default" = "Standardkalender";
+"sources.unavailable" = "Andere Quelle wählen";
+"sources.defaultHelp" = "Wähle oben einen bearbeitbaren iCloud-Kalender aus, um ihn als Standard für neue Termine festzulegen.";
+"sources.subscriptions" = "Feiertagsabonnements";
+"sources.holidayPicker" = "Feiertage unter dem Datum (Mehrfachauswahl)";
+"sources.fallback" = "Abo nicht verfügbar";
+"sources.holidayHelp" = "Die Titel erscheinen unter dem Datum statt in der Terminliste. In den Anzeigeeinstellungen lassen sich abonnierte Feiertage und chinesische Feste getrennt einblenden.";
+"sources.instructions" = "Wähle in „Kalender“ die Option „Ablage → Neues Kalenderabonnement“ oder gib unten einen vertrauenswürdigen webcal-Link ein. Wähle iCloud als Ort, bestätige das Abo und aktualisiere dann hier die Liste.";
+"sources.open" = "Kalender öffnen";
+"sources.subscribe" = "Abonnieren";
+"sources.openFailed" = "Kalender konnte nicht geöffnet werden. Richte das Abo manuell in „Kalender“ ein.";
+"sources.disconnect" = "Verbindung trennen";
+"sources.disconnectHelp" = "Nur die Auswahl und die geladenen Daten in dieser App werden gelöscht. Abos, Zugriffsrechte und Termine im Systemkalender bleiben erhalten.";
+
+/* Errors */
+"error.storage" = "Fehler beim Sichern der Termine";
+"error.busy" = "Ein anderes Fenster sichert gerade Termine. Versuche es gleich noch einmal.";
+"error.conflict" = "Dieser Termin wurde in einem anderen Fenster geändert oder gelöscht. Kopiere deine Änderungen, beende Walnusskalender und öffne die App erneut.";
+"error.consent" = "Bestätige den Kalenderzugriff. Deine Kalenderauswahl wurde beibehalten.";
+"error.denied" = "Erlaube Walnusskalender den Vollzugriff unter „Systemeinstellungen → Datenschutz & Sicherheit → Kalender“.";
+"error.unavailable" = "Dieser Kalender ist schreibgeschützt oder nicht verfügbar. Aktualisiere die Kalenderliste.";
+"error.changed" = "Dieser Termin wurde auf einem anderen Gerät geändert oder gelöscht. Schließe das Bearbeitungsfenster und aktualisiere die Liste, bevor du es erneut versuchst.";
+"error.read" = "Die Termine konnten nicht gelesen werden. Zum Schutz der Originaldatei ist das Sichern deaktiviert.\n%@\n%@";
+"error.write" = "Der Termin konnte nicht gesichert werden. %@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ ganztägig";
+"event.source" = "Schreibgeschützt · %@";
+"events.one" = "%ld Termin";
+"events.other" = "%ld Termine";
+"date.today" = "Heute, %@";
+"date.separator" = ", ";
+
+/* Tag keys match the persisted values */
+"琥珀" = "Bernstein";
+"苔绿" = "Moosgrün";
+"朱红" = "Zinnoberrot";
+"湖蓝" = "Seeblau";
+"梅紫" = "Pflaume";
+
+/* Day annotations */
+"schedule.off" = "Freier Tag";
+"schedule.work" = "Nachholarbeitstag";
+"schedule.offBadge" = "Frei";
+"schedule.workBadge" = "Arb.";
+"date.year" = "Jahr";
+"date.month" = "Monat";
+"date.day" = "Tag";
+"lunar.month" = "Monat %@";
+"lunar.leapMonth" = "Schaltmonat %@";
+"lunar.details" = "Mondkalender · %@";
+"lunar.date" = "Monat %@, Tag %@";
+"lunar.leapDate" = "Schaltmonat %@, Tag %@";
+"lunar.short" = "%@/%@";
+"lunar.shortLeap" = "%@S";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "Neujahr";
+"情人节" = "Valentinstag";
+"妇女节" = "Internationaler Frauentag";
+"植树节" = "Tag des Baumes";
+"劳动节" = "Tag der Arbeit";
+"青年节" = "Tag der Jugend";
+"儿童节" = "Kindertag";
+"建党节" = "Gründungstag der KP Chinas";
+"建军节" = "Tag der Armee";
+"教师节" = "Tag der Lehrkräfte";
+"国庆节" = "Chinesischer Nationalfeiertag";
+"平安夜" = "Heiligabend";
+"圣诞节" = "Weihnachten";
+"春节" = "Chinesisches Neujahr";
+"元宵节" = "Laternenfest";
+"龙抬头" = "Drachenkopffest";
+"端午节" = "Drachenbootfest";
+"七夕" = "Qixi-Fest";
+"中元节" = "Geisterfest";
+"中秋节" = "Mondfest";
+"重阳节" = "Doppelneunfest";
+"腊八节" = "Laba-Fest";
+"除夕" = "Chinesischer Silvesterabend";
+"清明节" = "Qingming-Fest";
+
+/* Compact calendar captions */
+"short.元旦" = "Neujahr";
+"short.情人节" = "Valentinstag";
+"short.妇女节" = "Frauentag";
+"short.植树节" = "Baumtag";
+"short.劳动节" = "1. Mai";
+"short.青年节" = "Jugendtag";
+"short.儿童节" = "Kindertag";
+"short.建党节" = "KP China";
+"short.建军节" = "Armeetag";
+"short.教师节" = "Lehrertag";
+"short.国庆节" = "Nationaltag";
+"short.平安夜" = "Heiligabend";
+"short.圣诞节" = "Weihnachten";
+"short.春节" = "Frühlingsfest";
+"short.元宵节" = "Laternen";
+"short.龙抬头" = "Longtaitou";
+"short.端午节" = "Drachenboot";
+"short.七夕" = "Qixi";
+"short.中元节" = "Geisterfest";
+"short.中秋节" = "Mondfest";
+"short.重阳节" = "Chongyang";
+"short.腊八节" = "Laba";
+"short.除夕" = "Silvester";
+"short.清明节" = "Qingming";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "Frühlingsäquinoktium";
+"谷雨" = "Getreideregen";
+"立夏" = "Sommeranfang";
+"小满" = "Kleine Kornfülle";
+"芒种" = "Ährenbildung";
+"夏至" = "Sommersonnenwende";
+"小暑" = "Kleine Hitze";
+"大暑" = "Große Hitze";
+"立秋" = "Herbstanfang";
+"处暑" = "Ende der Hitze";
+"白露" = "Weißer Tau";
+"秋分" = "Herbstäquinoktium";
+"寒露" = "Kalter Tau";
+"霜降" = "Erster Frost";
+"立冬" = "Winteranfang";
+"小雪" = "Kleiner Schnee";
+"大雪" = "Großer Schnee";
+"冬至" = "Wintersonnenwende";
+"小寒" = "Kleine Kälte";
+"大寒" = "Große Kälte";
+"立春" = "Frühlingsanfang";
+"雨水" = "Regenwasser";
+"惊蛰" = "Erwachen der Insekten";

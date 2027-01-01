@@ -27,18 +27,21 @@ struct RegressionTests {
     @Test func prefsWithMissingOrInvalidFields() throws {
         let data = Data(#"{"lunar":false,"schedule":"old","sidebar":false,"extra":true}"#.utf8)
         let display = try JSONDecoder().decode(CalendarDisplay.self, from: data)
-        #expect(display == CalendarDisplay(lunar: false, sidebar: false))
+        #expect(display == CalendarDisplay(alternateCalendar: .off, sidebar: false))
     }
 
     @Test func holidayNamesAreIndependentOfWorkBadges() {
+        let chinese = L10n(language: "zh-Hans")
         for label in ["国庆节（休）", "国庆节[休]", "国庆节 放假", "国庆节（班）", "国庆节-补班",
                       "国庆节（放假调休）", "国庆节（调休上班）"] {
-            let hidden = DayNotes(date(10, 1), subscribed: [label], display: CalendarDisplay(lunar: false, schedule: false))
+            let hidden = DayNotes(date(10, 1), subscribed: [label],
+                                  display: DayAnnotations(alternate: nil, schedule: false), strings: chinese)
             #expect(hidden.details == "国庆节")
             #expect(hidden.compactFestival == "国庆节")
             #expect(hidden.schedule == nil)
         }
-        let work = DayNotes(date(10, 1), subscribed: ["国庆节（班）"], display: CalendarDisplay(lunar: false))
+        let work = DayNotes(date(10, 1), subscribed: ["国庆节（班）"],
+                            display: DayAnnotations(alternate: nil), strings: chinese)
         #expect(work.details == "国庆节 · 补班")
     }
 

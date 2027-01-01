@@ -1,0 +1,88 @@
+# en|zh-Hans|zh-Hant|ja|ko|th|fr|de|es|pt|it
+New Year's Day|元旦|元旦|元日|새해 첫날|วันขึ้นปีใหม่|Jour de l’An|Neujahr|Año Nuevo|Ano Novo|Capodanno
+Martin Luther King Jr. Day|马丁·路德·金纪念日|馬丁·路德·金紀念日|キング牧師記念日|마틴 루서 킹 기념일|วันมาร์ติน ลูเธอร์ คิง จูเนียร์|Jour de Martin Luther King|Martin-Luther-King-Tag|Día de Martin Luther King|Dia de Martin Luther King|Giorno di Martin Luther King
+Washington's Birthday|华盛顿诞辰|華盛頓誕辰|ワシントン誕生日|워싱턴 탄생일|วันเกิดจอร์จ วอชิงตัน|Anniversaire de Washington|Washingtons Geburtstag|Natalicio de Washington|Aniversário de Washington|Compleanno di Washington
+Memorial Day|阵亡将士纪念日|陣亡將士紀念日|戦没将兵追悼記念日|현충일|วันรำลึกทหารผู้เสียชีวิต|Jour du Souvenir|Gedenktag der Gefallenen|Día de los Caídos|Dia da Memória|Giorno dei caduti
+Juneteenth National Independence Day|六月节|六月節|奴隷解放記念日|노예 해방 기념일|วันจูนทีนธ์|Juneteenth|Juneteenth|Día de la Emancipación|Dia da Emancipação|Giorno dell’emancipazione
+Independence Day|独立日|獨立日|独立記念日|독립기념일|วันประกาศอิสรภาพ|Fête de l’indépendance|Unabhängigkeitstag|Día de la Independencia|Dia da Independência|Festa dell’indipendenza
+Labor Day|劳动节|勞動節|労働者の日|노동절|วันแรงงาน|Fête du Travail|Tag der Arbeit|Día del Trabajo|Dia do Trabalhador|Festa del lavoro
+Columbus Day|哥伦布日|哥倫布日|コロンブス・デー|콜럼버스의 날|วันโคลัมบัส|Jour de Christophe Colomb|Kolumbus-Tag|Día de Colón|Dia de Colombo|Giorno di Colombo
+Veterans Day|退伍军人节|退伍軍人節|退役軍人の日|재향군인의 날|วันทหารผ่านศึก|Journée des anciens combattants|Veteranentag|Día de los Veteranos|Dia dos Veteranos|Giorno dei veterani
+Thanksgiving Day|感恩节|感恩節|感謝祭|추수감사절|วันขอบคุณพระเจ้า|Action de grâce|Thanksgiving|Día de Acción de Gracias|Dia de Ação de Graças|Giorno del Ringraziamento
+Christmas Day|圣诞节|聖誕節|クリスマス|크리스마스|วันคริสต์มาส|Noël|Weihnachten|Navidad|Natal|Natale
+Good Friday|耶稣受难日|耶穌受難日|聖金曜日|성금요일|วันศุกร์ประเสริฐ|Vendredi saint|Karfreitag|Viernes Santo|Sexta-feira Santa|Venerdì Santo
+Easter Sunday|复活节|復活節|復活祭|부활절|วันอีสเตอร์|Pâques|Ostersonntag|Domingo de Pascua|Domingo de Páscoa|Pasqua
+Easter Monday|复活节星期一|復活節星期一|復活祭翌日|부활절 월요일|วันจันทร์อีสเตอร์|Lundi de Pâques|Ostermontag|Lunes de Pascua|Segunda-feira de Páscoa|Lunedì dell’Angelo
+National Day|国庆节|國慶節|建国記念日|국경일|วันชาติ|Fête nationale|Nationalfeiertag|Fiesta nacional|Dia Nacional|Festa nazionale
+Chinese New Year|春节|春節|春節|춘절|ตรุษจีน|Nouvel An chinois|Chinesisches Neujahr|Año Nuevo chino|Ano-Novo Chinês|Capodanno cinese
+(observed)|（补休）|（補休）|（振替休日）| (대체 휴일)| (ชดเชย)| (jour de remplacement)| (Ersatzruhetag)| (trasladado)| (compensação)| (recupero)
+Coming of Age Day|成人节|成人節
+Foundation Day|建国纪念日|建國紀念日
+Emperor's Birthday|天皇诞辰|天皇誕辰
+Vernal Equinox Day|春分日|春分日
+Showa Day|昭和日|昭和日
+Constitution Day|宪法纪念日|憲法紀念日
+Greenery Day|绿之日|綠之日
+Children's Day|儿童节|兒童節
+Marine Day|海之日|海之日
+Sports Day|体育日|體育日
+Mountain Day|山之日|山之日
+Substitute Holiday|补休|補休
+Respect for the Aged Day|敬老日|敬老日
+Autumnal Equinox Day|秋分日|秋分日
+Culture Day|文化日|文化日
+Labor Thanksgiving Day|勤劳感谢日|勤勞感謝日
+National Holiday|国民假日|國民假日
+The day preceding Korean New Year|韩国除夕|韓國除夕
+Korean New Year|韩国春节|韓國春節
+The second day of Korean New Year|韩国春节初二|韓國春節初二
+Independence Movement Day|三一节|三一節
+Buddha's Birthday|佛诞节|佛誕節
+Liberation Day|解放日|解放日
+The day preceding Chuseok|中秋节前夕|中秋節前夕
+Chuseok|中秋节|中秋節
+The second day of Chuseok|中秋节翌日|中秋節翌日
+National Foundation Day|开天节|開天節
+Hangul Day|韩文日|韓文日
+Local Election Day|地方选举日|地方選舉日
+National Children's Day|儿童节|兒童節
+Bridge Public Holiday|连休假日|連休假日
+Makha Bucha|万佛节|萬佛節
+Chakri Memorial Day|却克里王朝纪念日|卻克里王朝紀念日
+Songkran Festival|宋干节|宋干節
+National Labor Day|劳动节|勞動節
+Coronation Day|加冕日|加冕日
+Visakha Bucha|卫塞节|衛塞節
+Asarnha Bucha|三宝佛节|三寶佛節
+Buddhist Lent Day|入夏节|入夏節
+New Year's Eve|跨年夜|跨年夜
+Victory Day|胜利日|勝利日
+Ascension Day|耶稣升天日|耶穌升天日
+Pentecost Monday|圣灵降临节翌日|聖靈降臨節翌日
+Assumption Day|圣母升天节|聖母升天節
+All Saints' Day|诸圣节|諸聖節
+Armistice Day|停战纪念日|停戰紀念日
+Epiphany|主显节|主顯節
+Immaculate Conception|圣母无原罪瞻礼|聖母無原罪瞻禮
+German Unity Day|德国统一日|德國統一日
+Second Day of Christmas|圣诞节次日|聖誕節次日
+Republic Day|共和国日|共和國日
+Assumption Of Mary Day|圣母升天节|聖母升天節
+Saint Stephen's Day|圣斯德望日|聖斯德望日
+National Unity Day|国家统一日|國家統一日
+May Day|五一节|五一節
+Spring Bank Holiday|春季银行假日|春季銀行假日
+Boxing Day|节礼日|節禮日
+Freedom Day|自由日|自由日
+Corpus Christi|基督圣体节|基督聖體節
+Day of Portugal, Camões, and the Portuguese Communities|葡萄牙日|葡萄牙日
+Restoration of Independence Day|恢复独立日|恢復獨立日
+Universal Fraternization Day|元旦|元旦
+Worker's Day|劳动节|勞動節
+All Souls' Day|追思节|追思節
+Republic Proclamation Day|共和国成立日|共和國成立日
+Canada Day|加拿大国庆日|加拿大國慶日
+Australia Day|澳大利亚日|澳洲日
+ANZAC Day|澳新军团日|澳紐軍團日
+Waitangi Day|怀唐伊日|懷唐伊日
+King's Birthday|国王诞辰|國王誕辰

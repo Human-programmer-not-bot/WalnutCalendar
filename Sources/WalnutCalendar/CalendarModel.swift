@@ -4,52 +4,73 @@ import Combine
 // A month can be open without a selected day. This value also travels with a
 // printed sheet so the curl and the live page use exactly the same selection.
 struct CalendarPage: Hashable {
-    let month: Date
+    let interval: DateInterval
+    var month: Date { interval.start }
     let selected: Date?
+    private let calendar: Calendar
+    var identifier: Calendar.Identifier { calendar.identifier }
+    var timeZone: TimeZone { calendar.timeZone }
 
-    init(selecting date: Date) {
-        let calendar = Calendar.gregorian
-        month = calendar.dateInterval(of: .month, for: date)!.start
+    init(selecting date: Date, calendar: Calendar = .gregorian) {
+        self.calendar = calendar
+        interval = calendar.dateInterval(of: .month, for: date)!
         selected = calendar.startOfDay(for: date)
     }
 
-    init(browsing date: Date, today: Date = Date()) {
-        let calendar = Calendar.gregorian
-        let interval = calendar.dateInterval(of: .month, for: date)!
-        month = interval.start
-        selected = calendar.isDate(date, equalTo: today, toGranularity: .month) ? calendar.startOfDay(for: today) : nil
+    init(browsing date: Date, today: Date = Date(), calendar: Calendar = .gregorian) {
+        self.calendar = calendar
+        interval = calendar.dateInterval(of: .month, for: date)!
+        selected = interval.start <= today && today < interval.end ? calendar.startOfDay(for: today) : nil
     }
 
     func moving(_ amount: Int, today: Date = Date()) -> Self {
-        guard let next = Calendar.gregorian.date(byAdding: .month, value: amount, to: month) else { return self }
-        return Self(browsing: next, today: today)
+        guard let next = calendar.date(byAdding: .month, value: amount, to: month) else { return self }
+        return Self(browsing: next, today: today, calendar: calendar)
     }
 
     func marksToday(_ date: Date, today: Date) -> Bool {
-        let calendar = Calendar.gregorian
-        return calendar.isDate(date, inSameDayAs: today) && calendar.isDate(date, equalTo: month, toGranularity: .month)
+        interval.start <= today && today < interval.end && calendar.isDate(date, inSameDayAs: today)
+    }
+
+    // Keep the selected civil day across travel. If the page was following
+    // today, follow today's date at the destination instead.
+    func changingZone(to destination: Calendar, previousToday: Date, now: Date) -> Self {
+        if let selected, calendar.isDate(selected, inSameDayAs: previousToday) {
+            return Self(selecting: now, calendar: destination)
+        }
+        var civil = Calendar.gregorian
+        civil.timeZone = calendar.timeZone
+        var parts = civil.dateComponents([.year, .month, .day], from: selected ?? month)
+        parts.hour = 12
+        civil.timeZone = destination.timeZone
+        let day = civil.date(from: parts) ?? now
+        return selected == nil ? Self(browsing: day, today: now, calendar: destination)
+                               : Self(selecting: day, calendar: destination)
     }
 }
 
 struct Month {
     let calendar: Calendar
-    let start: Date
+    let interval: DateInterval
+    var start: Date { interval.start }
     let days: [Date]
 
     init(containing date: Date, calendar: Calendar = .gregorian) {
         self.calendar = calendar
-        let first = calendar.dateInterval(of: .month, for: date)!.start
-        start = first
-        let offset = (calendar.component(.weekday, from: first) + 5) % 7
+        interval = calendar.dateInterval(of: .month, for: date)!
+        let first = interval.start
+        let offset = (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
         let count = calendar.range(of: .day, in: .month, for: first)!.count
         let rows = max(5, (offset + count + 6) / 7)
         days = (0..<(rows * 7)).map {
-            calendar.date(byAdding: .day, value: $0 - offset, to: first)!
+            // The first day can begin at 01:00 after a midnight DST transition.
+            calendar.startOfDay(for: calendar.date(byAdding: .day, value: $0 - offset, to: first)!)
         }
     }
 
     func contains(_ date: Date) -> Bool {
-        calendar.isDate(start, equalTo: date, toGranularity: .month)
+        // A Japanese era can change mid-month without starting a new sheet.
+        interval.start <= date && date < interval.end
     }
 }
 
@@ -57,20 +78,20 @@ extension Calendar {
     static var gregorian: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .autoupdatingCurrent
-        calendar.firstWeekday = 2
         return calendar
     }
-    static let weekdays = ["一", "二", "三", "四", "五", "六", "日"]
-    func weekdayName(_ date: Date) -> String {
-        "星期" + Self.weekdays[(component(.weekday, from: date) + 5) % 7]
+    func weekdayName(_ date: Date, locale: Locale = L10n.system.locale) -> String {
+        date.formatted(Date.FormatStyle(locale: locale, calendar: self, timeZone: timeZone).weekday(.wide))
     }
 
-    func clockTime(_ date: Date) -> String {
-        String(format: "%02d:%02d", component(.hour, from: date), component(.minute, from: date))
+    func clockTime(_ date: Date, locale: Locale = L10n.system.locale) -> String {
+        date.formatted(Date.FormatStyle(locale: locale, calendar: self, timeZone: timeZone)
+            .hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits))
     }
 }
 
 enum Tag: String, Codable, CaseIterable {
+    // Keep the original raw values in events.json across language changes.
     case amber = "琥珀", moss = "苔绿", red = "朱红", blue = "湖蓝", plum = "梅紫"
 }
 
@@ -98,6 +119,10 @@ struct Appointment: Identifiable, Codable, Equatable {
             start = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: date) ?? date
         }
         return Self(start: start, end: start.addingTimeInterval(3600))
+    }
+
+    func displayTitle(in strings: L10n) -> String {
+        title.isEmpty ? strings.text("event.untitled") : title
     }
 
     var valid: Bool {
@@ -132,11 +157,14 @@ struct Agenda {
         return days
     }
 
-    func matching(_ query: String) -> [Appointment] {
+    func matching(_ query: String, strings: L10n = .system) -> [Appointment] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        func matches(_ text: String) -> Bool {
+            text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+                       locale: strings.locale) != nil
+        }
         return events.filter {
-            term.isEmpty || $0.title.localizedCaseInsensitiveContains(term) ||
-                $0.notes.localizedCaseInsensitiveContains(term)
+            term.isEmpty || matches($0.displayTitle(in: strings)) || matches($0.notes)
         }
     }
 }
@@ -149,7 +177,7 @@ final class CalendarModel: ObservableObject {
     @Published private(set) var preferences: CalendarPreferences
     @Published private(set) var refreshing = false
     @Published private var syncFailure: Error?
-    var syncError: String? { syncFailure?.localizedDescription }
+    var syncError: String? { syncFailure.map { strings.message(for: $0) } }
     var needsCalendarConsent: Bool { (syncFailure as? CalendarFailure) == .needsConsent }
     @Published var showSources = false
     @Published var showDisplaySettings = false
@@ -161,11 +189,13 @@ final class CalendarModel: ObservableObject {
     private var loadedRange: DateInterval?
     // Both calendar data and visible annotations affect the cached page images.
     private(set) var sheetRevision = 0
-    @Published private(set) var page = CalendarPage(selecting: Date())
+    @Published private(set) var page: CalendarPage
+    @Published private(set) var configuration: CalendarConfiguration
+    var strings: L10n { configuration.strings }
     @Published var display: CalendarDisplay {
         didSet {
             guard display != oldValue else { return }
-            sheetRevision += 1
+            refreshConfiguration()
             defaults?.set(try? JSONEncoder().encode(display), forKey: Self.displayKey)
         }
     }
@@ -181,9 +211,13 @@ final class CalendarModel: ObservableObject {
          service: any CalendarService = SystemCalendar(), defaults: UserDefaults? = nil) {
         self.service = service
         self.defaults = defaults
-        display = defaults?.data(forKey: Self.displayKey).flatMap {
+        let savedDisplay = defaults?.data(forKey: Self.displayKey).flatMap {
             try? JSONDecoder().decode(CalendarDisplay.self, from: $0)
         } ?? CalendarDisplay()
+        display = savedDisplay
+        let initial = CalendarConfiguration(display: savedDisplay)
+        configuration = initial
+        page = CalendarPage(selecting: Date(), calendar: initial.calendar)
         preferences = defaults?.data(forKey: Self.sourceKey).flatMap {
             try? JSONDecoder().decode(CalendarPreferences.self, from: $0)
         } ?? CalendarPreferences()
@@ -193,15 +227,38 @@ final class CalendarModel: ObservableObject {
             agenda = local
         } catch {
             readFailed = true
-            self.error = "无法读取日程，已暂停写入以保护原文件。\n\(file.path)\n\(error.localizedDescription)"
+            self.error = strings.text("error.read", file.path, error.localizedDescription)
+        }
+    }
+
+    func refreshConfiguration(system: Locale = .current, timeZone: TimeZone = .current,
+                              previousToday: Date? = nil, now: Date = Date()) {
+        sheetRevision += 1
+        configuration = CalendarConfiguration(display: display, system: system, timeZone: timeZone)
+        let calendar = configuration.calendar
+        if page.timeZone != calendar.timeZone {
+            page = page.changingZone(to: calendar, previousToday: previousToday ?? now, now: now)
+            revision += 1
+            loadedRange = nil
+            self.system.holidays.removeAll()
+        } else if page.identifier != calendar.identifier {
+            if let selected = page.selected {
+                select(selected)
+            } else {
+                // Anchor an unselected page near its middle when month boundaries change.
+                let anchor = Calendar.gregorian.date(byAdding: .day, value: 14, to: page.month) ?? page.month
+                page = CalendarPage(browsing: anchor, today: now, calendar: calendar)
+            }
         }
     }
 
     func select(_ date: Date) {
-        page = CalendarPage(selecting: date)
+        page = CalendarPage(selecting: date, calendar: configuration.calendar)
     }
 
     func show(_ destination: CalendarPage) {
+        guard destination.identifier == configuration.calendar.identifier,
+              destination.timeZone == configuration.calendar.timeZone else { return }
         page = destination
     }
 
@@ -242,8 +299,11 @@ final class CalendarModel: ObservableObject {
     }
 
     func dayNotes(_ date: Date) -> DayNotes {
-        DayNotes(date, subscribed: system.holidays[Calendar.gregorian.startOfDay(for: date)] ?? [],
-                 display: display)
+        let civil = configuration.civilCalendar
+        let titles = system.holidays[civil.startOfDay(for: date)] ?? []
+        return DayNotes(date, calendar: civil, subscribed: titles,
+                        publicHolidays: configuration.publicHolidays, display: configuration.annotations,
+                        showSubscriptions: display.subscribedHolidays, strings: strings)
     }
 
     var destinations: [CalendarSource] {
@@ -278,11 +338,11 @@ final class CalendarModel: ObservableObject {
 
     func reload(force: Bool = true) async {
         guard preferences.connected else { return }
-        let calendar = Calendar.gregorian
+        let calendar = configuration.calendar
         func window(_ radius: Int) -> DateInterval? {
             guard let start = calendar.date(byAdding: .month, value: -radius, to: page.month),
                   let end = calendar.date(byAdding: .month, value: radius + 1, to: page.month) else { return nil }
-            return DateInterval(start: start, end: end)
+            return DateInterval(start: calendar.startOfDay(for: start), end: calendar.startOfDay(for: end))
         }
         // Two months on either side cover adjacent sheets and their overflow cells.
         // Keep extra room for paging. Only search needs the full 25-month window.

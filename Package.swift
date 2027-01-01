@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WalnutCalendar",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     targets: [
         .binaryTarget(
@@ -11,7 +12,7 @@ let package = Package(
             checksum: "a2117a9371eae8058cee212525e16c0613b553ab068e66e70642e3b0a3ef9628"
         ),
         .executableTarget(name: "WalnutCalendar", dependencies: ["Sparkle"],
-                          resources: [.copy("Resources/Walnut.png")],
+                          resources: [.process("Resources")],
                           linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
         .testTarget(name: "WalnutCalendarTests", dependencies: ["WalnutCalendar"])
     ]

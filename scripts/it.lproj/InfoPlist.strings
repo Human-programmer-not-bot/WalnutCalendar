@@ -1,0 +1,3 @@
+"CFBundleName" = "Calendario Noce";
+"CFBundleDisplayName" = "Calendario Noce";
+"NSCalendarsFullAccessUsageDescription" = "Mostra gli eventi e le festività dei calendari selezionati, inclusi quelli di iCloud, e salva le modifiche nel calendario modificabile che scegli.";

@@ -1,0 +1,3 @@
+"CFBundleName" = "Walnut Calendar";
+"CFBundleDisplayName" = "Walnut Calendar";
+"NSCalendarsFullAccessUsageDescription" = "Show events and holiday subscriptions from the calendars you select, including iCloud, and save changes you make to a writable calendar of your choice.";

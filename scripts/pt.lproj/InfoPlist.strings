@@ -1,0 +1,3 @@
+"CFBundleName" = "Calendário Nogueira";
+"CFBundleDisplayName" = "Calendário Nogueira";
+"NSCalendarsFullAccessUsageDescription" = "Mostra os eventos e feriados dos calendários selecionados, incluindo os do iCloud, e salva suas alterações no calendário editável de sua escolha.";

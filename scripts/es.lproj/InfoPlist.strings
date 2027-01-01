@@ -1,0 +1,3 @@
+"CFBundleName" = "Calendario Nogal";
+"CFBundleDisplayName" = "Calendario Nogal";
+"NSCalendarsFullAccessUsageDescription" = "Muestra los eventos y los festivos de los calendarios que elijas, incluidos los de iCloud, y guarda tus cambios en el calendario editable que selecciones.";

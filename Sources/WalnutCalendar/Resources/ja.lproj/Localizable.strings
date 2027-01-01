@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "くるみカレンダー";
+"ok" = "OK";
+"done" = "完了";
+"cancel" = "キャンセル";
+"save" = "保存";
+"delete" = "削除";
+"calendar" = "カレンダー";
+"calendar.local" = "このMac内";
+
+/* Menu and toolbar */
+"update.check" = "アップデートを確認…";
+"update.automatic" = "アップデートを自動的に確認";
+"update.install" = "アップデートを自動的にダウンロードしてインストール";
+"calendar.today" = "今日";
+"calendar.previous" = "前の月";
+"calendar.next" = "次の月";
+"calendar.settings" = "カレンダー設定";
+"calendar.jump" = "指定日に移動";
+"calendar.jumpTo" = "移動先";
+"calendar.go" = "移動";
+"calendar.search" = "予定を検索";
+"calendar.hideSidebar" = "サイドバーを隠す";
+"calendar.showSidebar" = "サイドバーを表示";
+"window.close" = "ウインドウを閉じる";
+"window.minimize" = "ウインドウをしまう";
+"display.menuBar" = "メニューバーに表示";
+"menu.show" = "カレンダーを表示";
+"menu.hide" = "カレンダーを隠す";
+"menu.today" = "今日に移動";
+"menu.quit" = "%@を終了";
+"menu.display" = "表示設定…";
+"menu.sources" = "カレンダーの選択と同期…";
+"help.settings" = "表示設定とカレンダーの同期 ⇧⌘D";
+"help.sources" = "カレンダーの選択と同期 ⌘,";
+"help.today" = "今日に戻る ⌘T";
+"help.search" = "予定を検索 ⌘F";
+"help.new" = "新規予定 ⌘N";
+
+/* Display settings */
+"region.title" = "国または地域";
+"region.search" = "地域名またはコードで検索";
+"region.empty" = "該当する国または地域がありません";
+"region.autoValue" = "自動（%@）";
+"region.weekStart" = "週の開始日";
+"region.clock" = "時刻の表示";
+"region.12" = "12時間制";
+"region.24" = "24時間制";
+"region.on" = "オン";
+"region.off" = "オフ";
+"region.reset" = "地域のデフォルトに戻す";
+"holidays.observed" = "振替休日";
+"holidays.title" = "祝日";
+"holidays.other" = "他の地域の祝日";
+"holidays.follow" = "現在の地域に合わせる（%@）";
+"holidays.pinned" = "常に表示する地域（複数選択可）";
+"holidays.unavailable" = "%@ の %@ 年のデータはありません";
+"holidays.help" = "2021〜2032年の祝日を収録しています。対応年は地域により異なります。中国本土の祝日と振替出勤日は前の画面で設定できます。";
+"display.language" = "言語";
+"language.system" = "システムに従う";
+"calendar.input" = "入力用の暦";
+"calendar.primary" = "メインの暦";
+"calendar.alternate" = "副暦";
+"display.lunar" = "中国の旧暦";
+"display.festivals" = "中国の祝日と二十四節気";
+"display.schedule" = "休日・振替出勤の印";
+"display.dots" = "予定のドット";
+"display.sidebar" = "予定サイドバー";
+
+/* Agenda and editor */
+"agenda.month" = "この月の予定";
+"agenda.day" = "この日の予定";
+"agenda.add" = "予定を追加";
+"agenda.allDay" = "終日";
+"agenda.ongoing" = "継続中";
+"event.readOnly" = "読み出しのみ";
+"event.edit" = "予定を編集";
+"event.new" = "新規予定";
+"event.title" = "予定のタイトル";
+"event.saveTo" = "保存先";
+"event.unavailable" = "別のカレンダーを選択してください";
+"event.start" = "開始";
+"event.end" = "終了";
+"event.invalidEnd" = "終了時刻は開始時刻より後にしてください。";
+"event.notes" = "メモ";
+"event.checkSources" = "カレンダーが利用できません。設定を確認してください。";
+"event.delete" = "予定を削除";
+"event.confirmLocal" = "この予定を削除しますか？";
+"event.confirmRemote" = "システムのカレンダーからこの予定を削除しますか？同期中のほかのデバイスからも削除されます。";
+"event.tag" = "色";
+"event.untitled" = "タイトルなし";
+"search.prompt" = "タイトルまたはメモを検索";
+"search.range" = "システムの予定は表示中の月とその前後12か月が検索対象です。";
+"search.loading" = "予定を読み込み中…";
+"search.empty" = "予定が見つかりません";
+
+/* Calendar sources */
+"sources.title" = "カレンダーの選択と同期";
+"sources.refresh" = "更新";
+"sources.system" = "システムのカレンダー";
+"sources.confirm" = "カレンダーへのアクセスを確認";
+"sources.permissions" = "カレンダーのプライバシー設定を開く";
+"sources.intro" = "接続すると、このMacのiCloudカレンダーや照会中の祝日カレンダーを選べます。予定の読み込みにはフルアクセスが必要です。このMacの既存の予定は自動的にアップロードされません。";
+"sources.connect" = "カレンダーに接続";
+"sources.select" = "表示するカレンダーを選択します。iPhoneと同期するには、両方のデバイスで同じApple AccountのiCloudカレンダーをオンにしてください。";
+"sources.empty" = "利用できるカレンダーがありません。Macの「カレンダー」でアカウントを追加してください。";
+"sources.holidays" = "祝日用";
+"sources.subscribed" = "照会・読み出しのみ";
+"sources.default" = "デフォルトの保存先";
+"sources.unavailable" = "別のカレンダーを選択してください";
+"sources.defaultHelp" = "書き込み可能なiCloudカレンダーを選ぶと、新規予定のデフォルトの保存先に設定できます。";
+"sources.subscriptions" = "祝日カレンダーの照会";
+"sources.holidayPicker" = "日付の下に表示する祝日（複数選択可）";
+"sources.fallback" = "照会できません";
+"sources.holidayHelp" = "選択したカレンダーのタイトルを予定リストではなく日付の下に表示します。照会中の祝日と中国の祝日は表示設定で個別に切り替えられます。";
+"sources.instructions" = "「カレンダー」で「ファイル」→「新規照会カレンダー」を選ぶか、信頼できるwebcalリンクを下に入力します。場所をiCloudに設定し、照会後にここに戻って更新してください。";
+"sources.open" = "カレンダーを開く";
+"sources.subscribe" = "照会する";
+"sources.openFailed" = "カレンダーを開けません。「カレンダー」で手動で照会してください。";
+"sources.disconnect" = "接続を解除";
+"sources.disconnectHelp" = "このアプリの選択内容と読み込んだデータのみ消去します。システムの照会、権限、予定はそのまま残ります。";
+
+/* Errors */
+"error.storage" = "予定の保存エラー";
+"error.busy" = "別のウインドウで予定を保存中です。しばらくしてからやり直してください。";
+"error.conflict" = "別のウインドウでこの予定が変更または削除されました。編集内容をコピーしてから、くるみカレンダーを開き直してください。";
+"error.consent" = "カレンダーへのアクセスを確認してください。カレンダーの選択内容は保存されています。";
+"error.denied" = "「システム設定」→「プライバシーとセキュリティ」→「カレンダー」で、くるみカレンダーにフルアクセスを許可してください。";
+"error.unavailable" = "このカレンダーは読み出し専用か、利用できません。カレンダーの一覧を更新してください。";
+"error.changed" = "別のデバイスでこの予定が変更または削除されました。編集画面を閉じて更新してからやり直してください。";
+"error.read" = "予定を読み込めません。元のファイルを保護するため保存を停止しました。\n%@\n%@";
+"error.write" = "予定を保存できません。%@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ 終日";
+"event.source" = "読み出しのみ · %@";
+"events.one" = "予定%ld件";
+"events.other" = "予定%ld件";
+"date.today" = "今日、%@";
+"date.separator" = "、";
+
+/* Tag keys match the persisted values */
+"琥珀" = "琥珀色";
+"苔绿" = "苔色";
+"朱红" = "朱色";
+"湖蓝" = "湖色";
+"梅紫" = "梅紫";
+
+/* Day annotations */
+"schedule.off" = "休日";
+"schedule.work" = "振替出勤";
+"schedule.offBadge" = "休";
+"schedule.workBadge" = "勤";
+"date.year" = "年";
+"date.month" = "月";
+"date.day" = "日";
+"lunar.month" = "%@月";
+"lunar.leapMonth" = "閏%@月";
+"lunar.details" = "旧暦%@";
+"lunar.date" = "%@月%@日";
+"lunar.leapDate" = "閏%@月%@日";
+"lunar.short" = "%@/%@";
+"lunar.shortLeap" = "閏%@";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "元日";
+"情人节" = "バレンタインデー";
+"妇女节" = "国際女性デー";
+"植树节" = "植樹節";
+"劳动节" = "労働節";
+"青年节" = "青年節";
+"儿童节" = "児童節";
+"建党节" = "中国共産党創立記念日";
+"建军节" = "建軍節";
+"教师节" = "教師節";
+"国庆节" = "国慶節";
+"平安夜" = "クリスマスイブ";
+"圣诞节" = "クリスマス";
+"春节" = "春節";
+"元宵节" = "元宵節";
+"龙抬头" = "龍抬頭";
+"端午节" = "端午節";
+"七夕" = "七夕";
+"中元节" = "中元節";
+"中秋节" = "中秋節";
+"重阳节" = "重陽節";
+"腊八节" = "臘八節";
+"除夕" = "旧暦の大みそか";
+"清明节" = "清明節";
+
+/* Compact calendar captions */
+"short.元旦" = "元日";
+"short.情人节" = "バレンタイン";
+"short.妇女节" = "女性デー";
+"short.植树节" = "植樹節";
+"short.劳动节" = "労働節";
+"short.青年节" = "青年節";
+"short.儿童节" = "児童節";
+"short.建党节" = "建党節";
+"short.建军节" = "建軍節";
+"short.教师节" = "教師節";
+"short.国庆节" = "国慶節";
+"short.平安夜" = "イブ";
+"short.圣诞节" = "クリスマス";
+"short.春节" = "春節";
+"short.元宵节" = "元宵節";
+"short.龙抬头" = "龍抬頭";
+"short.端午节" = "端午節";
+"short.七夕" = "七夕";
+"short.中元节" = "中元節";
+"short.中秋节" = "中秋節";
+"short.重阳节" = "重陽節";
+"short.腊八节" = "臘八節";
+"short.除夕" = "大みそか";
+"short.清明节" = "清明節";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "春分";
+"谷雨" = "穀雨";
+"立夏" = "立夏";
+"小满" = "小満";
+"芒种" = "芒種";
+"夏至" = "夏至";
+"小暑" = "小暑";
+"大暑" = "大暑";
+"立秋" = "立秋";
+"处暑" = "処暑";
+"白露" = "白露";
+"秋分" = "秋分";
+"寒露" = "寒露";
+"霜降" = "霜降";
+"立冬" = "立冬";
+"小雪" = "小雪";
+"大雪" = "大雪";
+"冬至" = "冬至";
+"小寒" = "小寒";
+"大寒" = "大寒";
+"立春" = "立春";
+"雨水" = "雨水";
+"惊蛰" = "啓蟄";

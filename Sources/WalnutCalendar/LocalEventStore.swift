@@ -1,13 +1,13 @@
 import Darwin
 import Foundation
 
-enum LocalWriteError: LocalizedError {
+enum LocalWriteError: CalendarMessage {
     case busy, conflict
 
-    var errorDescription: String? {
+    var messageKey: String {
         switch self {
-        case .busy: return "其他窗口正在保存日程，请稍后重试。"
-        case .conflict: return "这项日程已在其他窗口修改或删除。请先保留你的修改，再退出并重新打开胡桃日历。"
+        case .busy: return "error.busy"
+        case .conflict: return "error.conflict"
         }
     }
 }

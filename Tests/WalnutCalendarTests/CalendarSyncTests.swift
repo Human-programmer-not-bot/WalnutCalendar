@@ -32,8 +32,8 @@ private actor FakeCalendar: CalendarService {
         var snapshot = CalendarSnapshot(sources: sources)
         for event in stored where event.overlaps(range) {
             guard let id = event.origin?.calendarID,
-                  preferences.visible.contains(id) || preferences.holidays == id else { continue }
-            snapshot.include(event, asHoliday: preferences.holidays == id, within: range)
+                  preferences.visible.contains(id) || preferences.holidays.contains(id) else { continue }
+            snapshot.include(event, asHoliday: preferences.holidays.contains(id), within: range)
         }
         return snapshot
     }
@@ -74,17 +74,39 @@ struct CalendarSyncTests {
         let events = model.agenda.events
         #expect(events.count == 1)
         let loads = await service.loads
-        model.display.lunar = false
+        model.display.alternateCalendar = .off
         model.display.eventDots = false
         model.display.sidebar = false
         #expect(model.agenda.events == events)
         #expect(await service.loads == loads)
         let reopened = CalendarModel(file: file, service: service, defaults: defaults)
-        #expect(reopened.display == CalendarDisplay(lunar: false, eventDots: false, sidebar: false))
+        #expect(reopened.display == CalendarDisplay(alternateCalendar: .off, eventDots: false, sidebar: false))
         #expect(reopened.preferences == prefs)
         reopened.display.schedule = false
         reopened.display.festivals = false
         #expect(CalendarModel(file: file, defaults: defaults).display == reopened.display)
+    }
+
+    @Test func leapMonthLoadsSystemEventsAndSubscriptions() async throws {
+        let service = FakeCalendar()
+        let model = CalendarModel(file: file, service: service)
+        let start = Calendar.gregorian.date(from: DateComponents(year: 2025, month: 7, day: 25))!
+        let end = start.addingTimeInterval(3600)
+        await service.save(Appointment(title: "Meeting", start: start, end: end), to: "home")
+        await service.save(Appointment(title: "School", start: start, end: end), to: "feed")
+        model.configure(CalendarPreferences(connected: true, visible: ["home"], holidays: ["feed"]))
+        model.display = CalendarDisplay(primaryCalendar: .chinese, language: .english, region: "US")
+        model.select(start)
+        await model.reload()
+        let range = try #require(await service.lastRange)
+        #expect(range.start == model.page.moving(-4).month)
+        #expect(range.end == model.page.moving(5).month)
+        #expect(model.dayNotes(start).festivals == ["School"])
+        #expect(model.agenda.events(on: start).map(\.title) == ["Meeting"])
+        model.display.primaryCalendar = .hebrew
+        #expect(model.dayNotes(start).festivals == ["School"])
+        #expect(model.agenda.events(on: start).map(\.title) == ["Meeting"])
+        #expect(await service.loads == 1)
     }
 
     @Test func pagingReusesRangeAndSearchExpandsIt() async throws {
@@ -151,7 +173,7 @@ struct CalendarSyncTests {
     @Test func consentAfterUpdatePreservesSelection() async {
         let service = FakeCalendar()
         let model = CalendarModel(file: file, service: service)
-        let selection = CalendarPreferences(connected: true, visible: ["home"], holidays: "feed", destination: "home")
+        let selection = CalendarPreferences(connected: true, visible: ["home"], holidays: ["feed"], destination: "home")
         model.configure(selection)
         await service.resetConsent()
         await model.reload()
@@ -215,6 +237,7 @@ struct CalendarSyncTests {
         let service = FakeCalendar()
         let model = CalendarModel(file: file, service: service)
         model.select(day)
+        model.display.region = "CN"
         let next = Calendar.gregorian.date(byAdding: .day, value: 1, to: day)!
         let end = Calendar.gregorian.date(byAdding: .day, value: 2, to: day)!
         await service.save(Appointment(title: "补班", start: day, end: end), to: "feed")
@@ -226,7 +249,7 @@ struct CalendarSyncTests {
         await model.reload()
         let event = try #require(model.agenda.events.first)
         await #expect(throws: CalendarFailure.unavailable) { try await model.remove(event) }
-        options.setHolidays("feed")
+        options.setHoliday("feed", true)
         #expect(options.visible.isEmpty)
         model.configure(options)
         await model.reload()
@@ -243,11 +266,38 @@ struct CalendarSyncTests {
         #expect(model.dayNotes(day).schedule == .rest)
     }
 
+    @Test func migrateSingleHolidayCalendarAndCombineSources() async throws {
+        let old = Data(#"{"connected":true,"visible":["home"],"holidays":"feed","destination":"home"}"#.utf8)
+        var prefs = try JSONDecoder().decode(CalendarPreferences.self, from: old)
+        #expect(prefs.holidays == ["feed"])
+        prefs.setHoliday("home", true)
+        #expect(prefs.holidays == ["home", "feed"])
+        #expect(prefs.destination.isEmpty && prefs.visible.isEmpty)
+        let data = try JSONEncoder().encode(prefs)
+        #expect(try JSONDecoder().decode(CalendarPreferences.self, from: data) == prefs)
+        let service = FakeCalendar()
+        let model = CalendarModel(file: file, service: service)
+        model.display = CalendarDisplay(region: "US", localHolidays: false)
+        model.select(day)
+        for id in prefs.holidays {
+            await service.save(Appointment(title: "Festival", start: day, end: day.addingTimeInterval(3600)), to: id)
+        }
+        await service.save(Appointment(title: "School", start: day, end: day.addingTimeInterval(3600)), to: "home")
+        model.configure(prefs)
+        await model.reload()
+        #expect(model.dayNotes(day).festivals == ["Festival", "School"])
+        #expect(model.agenda.events.isEmpty)
+        prefs.setHoliday("home", false)
+        model.configure(prefs)
+        await model.reload()
+        #expect(model.dayNotes(day).festivals == ["Festival"])
+    }
+
     @Test func hiddenOrHolidaySourceCannotRemainDefault() {
         var prefs = CalendarPreferences(connected: true, visible: ["home"], destination: "home")
-        prefs.setHolidays("home")
+        prefs.setHoliday("home", true)
         #expect(prefs.visible.isEmpty && prefs.destination.isEmpty)
-        prefs.setHolidays("")
+        prefs.setHoliday("home", false)
         prefs.setVisible("home", true)
         prefs.destination = "home"
         prefs.setVisible("home", false)

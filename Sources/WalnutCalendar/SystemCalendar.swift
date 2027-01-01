@@ -11,20 +11,41 @@ struct CalendarSource: Identifiable, Equatable {
 struct CalendarPreferences: Codable, Equatable {
     var connected = false
     var visible: Set<String> = []
-    var holidays = ""
+    var holidays: Set<String> = []
     var destination = ""
 
     mutating func setVisible(_ id: String, _ shown: Bool) {
-        if shown && id != holidays { visible.insert(id) }
+        if shown && !holidays.contains(id) { visible.insert(id) }
         else {
             visible.remove(id)
             if destination == id { destination = "" }
         }
     }
 
-    mutating func setHolidays(_ id: String) {
-        holidays = id
-        setVisible(id, false)
+    mutating func setHoliday(_ id: String, _ selected: Bool) {
+        if selected {
+            holidays.insert(id)
+            setVisible(id, false)
+        } else {
+            holidays.remove(id)
+        }
+    }
+}
+
+extension CalendarPreferences {
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        connected = try values.decode(Bool.self, forKey: .connected)
+        visible = try values.decode(Set<String>.self, forKey: .visible)
+        destination = try values.decode(String.self, forKey: .destination)
+        // Versions before multi-selection saved one calendar ID or an empty string.
+        if let id = try? values.decode(String.self, forKey: .holidays) {
+            holidays = id.isEmpty ? [] : [id]
+        } else {
+            holidays = try values.decodeIfPresent(Set<String>.self, forKey: .holidays) ?? []
+        }
+        visible.subtract(holidays)
+        if !visible.contains(destination) { destination = "" }
     }
 }
 
@@ -68,12 +89,12 @@ struct CalendarSnapshot: Equatable {
         }
     }
 
-    mutating func include(_ event: Appointment, asHoliday: Bool, within range: DateInterval) {
+    mutating func include(_ event: Appointment, asHoliday: Bool, within range: DateInterval,
+                          calendar: Calendar = .gregorian) {
         guard asHoliday else {
             events.append(event)
             return
         }
-        let calendar = Calendar.gregorian
         var day = calendar.startOfDay(for: max(range.start, event.start))
         let end = min(range.end, event.end)
         while day < end {
@@ -81,19 +102,19 @@ struct CalendarSnapshot: Equatable {
                 holidays[day, default: []].append(event.title)
             }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
+            day = calendar.startOfDay(for: next)
         }
     }
 }
 
-enum CalendarFailure: LocalizedError {
+enum CalendarFailure: CalendarMessage {
     case needsConsent, denied, unavailable, changed
-    var errorDescription: String? {
+    var messageKey: String {
         switch self {
-        case .needsConsent: return "需要确认系统日历访问权限。已保留原来的日历来源选择。"
-        case .denied: return "请在系统设置的「隐私与安全性 → 日历」中允许胡桃日历完全访问。"
-        case .unavailable: return "该日历已不可写或不可用，请刷新日历来源。"
-        case .changed: return "这项日程已在其他设备变更或删除，请关闭编辑窗口并刷新后重试。"
+        case .needsConsent: return "error.consent"
+        case .denied: return "error.denied"
+        case .unavailable: return "error.unavailable"
+        case .changed: return "error.changed"
         }
     }
 }
@@ -149,7 +170,7 @@ actor SystemCalendar: CalendarService {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         })
         let requested = calendars.filter {
-            preferences.visible.contains($0.calendarIdentifier) || preferences.holidays == $0.calendarIdentifier
+            preferences.visible.contains($0.calendarIdentifier) || preferences.holidays.contains($0.calendarIdentifier)
         }
         guard !requested.isEmpty else { return result }
         let predicate = store.predicateForEvents(withStart: range.start, end: range.end, calendars: requested)
@@ -160,10 +181,10 @@ actor SystemCalendar: CalendarService {
             let origin = SystemOrigin(calendarID: source.id, calendarName: source.name,
                                       identifier: item.eventIdentifier ?? "", modified: item.lastModifiedDate,
                                       allDay: item.isAllDay, editable: editable(item) && item.eventIdentifier != nil)
-            let event = Appointment(title: item.title ?? "无标题", start: start,
+            let event = Appointment(title: item.title ?? "", start: start,
                                     end: max(end, start.addingTimeInterval(1)),
                                     tag: source.subscribed ? .moss : .blue, notes: item.notes ?? "", origin: origin)
-            result.include(event, asHoliday: preferences.holidays == source.id, within: range)
+            result.include(event, asHoliday: preferences.holidays.contains(source.id), within: range)
         }
         return result
     }

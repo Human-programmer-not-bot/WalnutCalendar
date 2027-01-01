@@ -42,7 +42,8 @@ final class MonthSheets {
             .frame(width: size.width, height: size.height)
             .background(PaperSurface())
             .environment(\.displayScale, layout.displayScale)
-            .environment(\.locale, Locale(identifier: "zh_CN"))
+            .environment(\.locale, model.strings.locale)
+            .environment(\.calendar, model.configuration.calendar)
         let renderer = ImageRenderer(content: content)
         renderer.scale = min(layout.displayScale, 2400 / max(size.width, size.height))
         renderer.isOpaque = true

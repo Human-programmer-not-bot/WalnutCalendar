@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "Calendrier Noyer";
+"ok" = "OK";
+"done" = "Terminé";
+"cancel" = "Annuler";
+"save" = "Enregistrer";
+"delete" = "Supprimer";
+"calendar" = "Calendrier";
+"calendar.local" = "Sur mon Mac";
+
+/* Menu and toolbar */
+"update.check" = "Rechercher des mises à jour…";
+"update.automatic" = "Rechercher automatiquement les mises à jour";
+"update.install" = "Télécharger et installer automatiquement les mises à jour";
+"calendar.today" = "Aujourd’hui";
+"calendar.previous" = "Mois précédent";
+"calendar.next" = "Mois suivant";
+"calendar.settings" = "Réglages du calendrier";
+"calendar.jump" = "Aller à une date";
+"calendar.jumpTo" = "Date";
+"calendar.go" = "Aller";
+"calendar.search" = "Rechercher des événements";
+"calendar.hideSidebar" = "Masquer la barre latérale";
+"calendar.showSidebar" = "Afficher la barre latérale";
+"window.close" = "Fermer la fenêtre";
+"window.minimize" = "Réduire la fenêtre";
+"display.menuBar" = "Afficher dans la barre des menus";
+"menu.show" = "Afficher le calendrier";
+"menu.hide" = "Masquer le calendrier";
+"menu.today" = "Revenir à aujourd’hui";
+"menu.quit" = "Quitter %@";
+"menu.display" = "Réglages d’affichage…";
+"menu.sources" = "Calendriers et synchronisation…";
+"help.settings" = "Affichage et synchronisation ⇧⌘D";
+"help.sources" = "Calendriers et synchronisation ⌘,";
+"help.today" = "Revenir à aujourd’hui ⌘T";
+"help.search" = "Rechercher des événements ⌘F";
+"help.new" = "Nouvel événement ⌘N";
+
+/* Display settings */
+"region.title" = "Pays ou région";
+"region.search" = "Rechercher un nom ou un code de région";
+"region.empty" = "Aucun pays ni aucune région ne correspond";
+"region.autoValue" = "Auto (%@)";
+"region.weekStart" = "Début de semaine";
+"region.clock" = "Format de l’heure";
+"region.12" = "12 heures";
+"region.24" = "24 heures";
+"region.on" = "Activé";
+"region.off" = "Désactivé";
+"region.reset" = "Rétablir les réglages de la région";
+"holidays.observed" = "Jour reporté";
+"holidays.title" = "Jours fériés";
+"holidays.other" = "Jours fériés d’autres régions";
+"holidays.follow" = "Suivre la région actuelle (%@)";
+"holidays.pinned" = "Toujours afficher ces régions";
+"holidays.unavailable" = "Aucune donnée pour %@ en %@";
+"holidays.help" = "Jours fériés hors ligne de 2021 à 2032 selon la région. Les jours fériés et travaillés de Chine continentale se règlent sur l’écran précédent.";
+"display.language" = "Langue";
+"language.system" = "Système";
+"calendar.input" = "Calendrier de saisie";
+"calendar.primary" = "Calendrier principal";
+"calendar.alternate" = "Calendrier secondaire";
+"display.lunar" = "Calendrier lunaire chinois";
+"display.festivals" = "Fêtes et périodes solaires chinoises";
+"display.schedule" = "Jours chômés et travaillés";
+"display.dots" = "Points des événements";
+"display.sidebar" = "Barre latérale de l’agenda";
+
+/* Agenda and editor */
+"agenda.month" = "Agenda du mois";
+"agenda.day" = "Agenda du jour";
+"agenda.add" = "Ajouter un événement";
+"agenda.allDay" = "Journée";
+"agenda.ongoing" = "En cours";
+"event.readOnly" = "Lecture seule";
+"event.edit" = "Modifier l’événement";
+"event.new" = "Nouvel événement";
+"event.title" = "Titre de l’événement";
+"event.saveTo" = "Enregistrer dans";
+"event.unavailable" = "Choisir un autre calendrier";
+"event.start" = "Début";
+"event.end" = "Fin";
+"event.invalidEnd" = "La fin doit être postérieure au début.";
+"event.notes" = "Notes";
+"event.checkSources" = "Calendrier indisponible. Vérifiez vos calendriers.";
+"event.delete" = "Supprimer l’événement";
+"event.confirmLocal" = "Supprimer cet événement ?";
+"event.confirmRemote" = "Supprimer cet événement de Calendrier ? Il sera également supprimé de vos autres appareils synchronisés.";
+"event.tag" = "Couleur";
+"event.untitled" = "Sans titre";
+"search.prompt" = "Rechercher dans les titres ou les notes";
+"search.range" = "La recherche dans Calendrier couvre le mois affiché ainsi que les 12 mois précédents et suivants.";
+"search.loading" = "Chargement des événements…";
+"search.empty" = "Aucun événement trouvé";
+
+/* Calendar sources */
+"sources.title" = "Calendriers et synchronisation";
+"sources.refresh" = "Actualiser";
+"sources.system" = "Calendriers du système";
+"sources.confirm" = "Confirmer l’accès aux calendriers";
+"sources.permissions" = "Ouvrir les réglages de confidentialité des calendriers";
+"sources.intro" = "Connectez-vous pour choisir les calendriers iCloud et les abonnements aux jours fériés de ce Mac. La lecture des événements nécessite un accès complet. Les événements locaux existants restent sur ce Mac.";
+"sources.connect" = "Connecter Calendrier";
+"sources.select" = "Sélectionnez les calendriers à afficher. Pour synchroniser avec votre iPhone, activez Calendrier iCloud sur les deux appareils avec le même compte Apple.";
+"sources.empty" = "Aucun calendrier disponible. Ajoutez un compte dans Calendrier sur votre Mac.";
+"sources.holidays" = "Jours fériés";
+"sources.subscribed" = "Abonnement · Lecture seule";
+"sources.default" = "Calendrier par défaut";
+"sources.unavailable" = "Choisir un autre calendrier";
+"sources.defaultHelp" = "Sélectionnez un calendrier iCloud modifiable ci-dessus pour en faire le calendrier par défaut des nouveaux événements.";
+"sources.subscriptions" = "Abonnements aux jours fériés";
+"sources.holidayPicker" = "Jours fériés sous les dates (choix multiple)";
+"sources.fallback" = "Abonnement indisponible";
+"sources.holidayHelp" = "Les titres apparaissent sous les dates et sont retirés de l’agenda. Dans les réglages d’affichage, activez séparément les jours fériés de cet abonnement et les fêtes chinoises.";
+"sources.instructions" = "Dans Calendrier, choisissez Fichier → Nouvel abonnement à un calendrier ou saisissez un lien webcal de confiance ci-dessous. Choisissez iCloud comme emplacement, confirmez l’abonnement, puis revenez ici et actualisez.";
+"sources.open" = "Ouvrir Calendrier";
+"sources.subscribe" = "S’abonner";
+"sources.openFailed" = "Impossible d’ouvrir Calendrier. Ajoutez l’abonnement manuellement dans l’app Calendrier.";
+"sources.disconnect" = "Déconnecter";
+"sources.disconnectHelp" = "Seuls vos choix dans cette app et les données en mémoire seront effacés. Les abonnements, les autorisations et les événements de Calendrier seront conservés.";
+
+/* Errors */
+"error.storage" = "Erreur de stockage des événements";
+"error.busy" = "Une autre fenêtre enregistre des événements. Réessayez dans un instant.";
+"error.conflict" = "Cet événement a été modifié ou supprimé dans une autre fenêtre. Copiez vos modifications, puis quittez et rouvrez Calendrier Noyer.";
+"error.consent" = "Confirmez l’accès aux calendriers. Votre sélection a été conservée.";
+"error.denied" = "Autorisez l’accès complet pour Calendrier Noyer dans Réglages Système → Confidentialité et sécurité → Calendriers.";
+"error.unavailable" = "Ce calendrier est en lecture seule ou indisponible. Actualisez la liste des calendriers.";
+"error.changed" = "Cet événement a été modifié ou supprimé sur un autre appareil. Fermez l’éditeur, actualisez et réessayez.";
+"error.read" = "Lecture des événements impossible. L’enregistrement est suspendu pour protéger le fichier d’origine.\n%@\n%@";
+"error.write" = "Impossible d’enregistrer l’événement. %@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ toute la journée";
+"event.source" = "Lecture seule · %@";
+"events.one" = "%ld événement";
+"events.other" = "%ld événements";
+"date.today" = "Aujourd’hui, %@";
+"date.separator" = ", ";
+
+/* Tag keys match the persisted values */
+"琥珀" = "Ambre";
+"苔绿" = "Vert mousse";
+"朱红" = "Vermillon";
+"湖蓝" = "Bleu lac";
+"梅紫" = "Prune";
+
+/* Day annotations */
+"schedule.off" = "Jour chômé";
+"schedule.work" = "Jour de rattrapage";
+"schedule.offBadge" = "Rep.";
+"schedule.workBadge" = "Trav.";
+"date.year" = "Année";
+"date.month" = "Mois";
+"date.day" = "Jour";
+"lunar.month" = "Mois %@";
+"lunar.leapMonth" = "Mois intercalaire %@";
+"lunar.details" = "Calendrier lunaire · %@";
+"lunar.date" = "mois %@, jour %@";
+"lunar.leapDate" = "mois intercalaire %@, jour %@";
+"lunar.short" = "%@/%@";
+"lunar.shortLeap" = "%@ bis";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "Jour de l’An";
+"情人节" = "Saint-Valentin";
+"妇女节" = "Journée des femmes";
+"植树节" = "Journée de l’arbre";
+"劳动节" = "Fête du Travail";
+"青年节" = "Fête de la jeunesse";
+"儿童节" = "Journée des enfants";
+"建党节" = "Anniversaire de la fondation du PCC";
+"建军节" = "Fête de l’armée";
+"教师节" = "Journée des enseignants";
+"国庆节" = "Fête nationale chinoise";
+"平安夜" = "Réveillon de Noël";
+"圣诞节" = "Noël";
+"春节" = "Nouvel An chinois";
+"元宵节" = "Fête des lanternes";
+"龙抬头" = "Fête du réveil du dragon";
+"端午节" = "Fête des bateaux-dragons";
+"七夕" = "Fête de Qixi";
+"中元节" = "Fête des fantômes";
+"中秋节" = "Fête de la mi-automne";
+"重阳节" = "Fête du double neuf";
+"腊八节" = "Fête de Laba";
+"除夕" = "Réveillon du Nouvel An chinois";
+"清明节" = "Fête de Qingming";
+
+/* Compact calendar captions */
+"short.元旦" = "Nouvel An";
+"short.情人节" = "St-Valentin";
+"short.妇女节" = "Femmes";
+"short.植树节" = "Arbre";
+"short.劳动节" = "Travail";
+"short.青年节" = "Jeunesse";
+"short.儿童节" = "Enfants";
+"short.建党节" = "PCC";
+"short.建军节" = "Armée";
+"short.教师节" = "Enseignants";
+"short.国庆节" = "Fête nat.";
+"short.平安夜" = "Réveillon";
+"short.圣诞节" = "Noël";
+"short.春节" = "An chinois";
+"short.元宵节" = "Lanternes";
+"short.龙抬头" = "Longtaitou";
+"short.端午节" = "Duanwu";
+"short.七夕" = "Qixi";
+"short.中元节" = "Fantômes";
+"short.中秋节" = "Mi-automne";
+"short.重阳节" = "Double neuf";
+"short.腊八节" = "Laba";
+"short.除夕" = "Réveillon";
+"short.清明节" = "Qingming";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "Équinoxe de printemps";
+"谷雨" = "Pluie des céréales";
+"立夏" = "Début de l’été";
+"小满" = "Grains en formation";
+"芒种" = "Grains en épis";
+"夏至" = "Solstice d’été";
+"小暑" = "Petite chaleur";
+"大暑" = "Grande chaleur";
+"立秋" = "Début de l’automne";
+"处暑" = "Fin des chaleurs";
+"白露" = "Rosée blanche";
+"秋分" = "Équinoxe d’automne";
+"寒露" = "Rosée froide";
+"霜降" = "Premières gelées";
+"立冬" = "Début de l’hiver";
+"小雪" = "Petite neige";
+"大雪" = "Grande neige";
+"冬至" = "Solstice d’hiver";
+"小寒" = "Petit froid";
+"大寒" = "Grand froid";
+"立春" = "Début du printemps";
+"雨水" = "Pluie de printemps";
+"惊蛰" = "Réveil des insectes";

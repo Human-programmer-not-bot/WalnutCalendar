@@ -1,0 +1,3 @@
+"CFBundleName" = "くるみカレンダー";
+"CFBundleDisplayName" = "くるみカレンダー";
+"NSCalendarsFullAccessUsageDescription" = "選択したカレンダーの予定やiCloudの予定、照会中の祝日を表示し、保存した変更を指定の書き込み可能なカレンダーに反映します。";

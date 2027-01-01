@@ -20,11 +20,24 @@
     <key>SUSignedFeedFailureExpirationInterval</key><integer>0</integer>
     <key>SUAllowsKeyRotationBeforeExtraction</key><false/>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
-    <key>CFBundleLocalizations</key><array><string>zh_CN</string></array>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>zh-Hans</string>
+        <string>zh-Hant</string>
+        <string>ja</string>
+        <string>ko</string>
+        <string>th</string>
+        <string>fr</string>
+        <string>de</string>
+        <string>es</string>
+        <string>pt</string>
+        <string>it</string>
+    </array>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
-    <string>显示你选择的系统日历、iCloud 日程和节假日订阅，并将你明确保存的更改写入选定的可写日历。</string>
+    <string>Show events and holiday subscriptions from the calendars you select, including iCloud, and save changes you make to a writable calendar of your choice.</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 </dict>

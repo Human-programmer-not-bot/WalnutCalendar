@@ -72,7 +72,7 @@ struct PageTurnTests {
         #expect(hidden !== updated)
         #expect(hidden.dataProvider?.data as Data? != updated.dataProvider?.data as Data?)
         #expect(model.agenda.events.count == 1)
-        model.display.lunar = false
+        model.display.alternateCalendar = .off
         #expect(sheets.image(for: selected, layout: layout, model: model) !== hidden)
     }
 

@@ -1,0 +1,240 @@
+/* Common */
+"app.name" = "Calendario Noce";
+"ok" = "OK";
+"done" = "Fine";
+"cancel" = "Annulla";
+"save" = "Salva";
+"delete" = "Elimina";
+"calendar" = "Calendario";
+"calendar.local" = "Sul mio Mac";
+
+/* Menu and toolbar */
+"update.check" = "Verifica aggiornamenti…";
+"update.automatic" = "Verifica automaticamente gli aggiornamenti";
+"update.install" = "Scarica e installa automaticamente gli aggiornamenti";
+"calendar.today" = "Oggi";
+"calendar.previous" = "Mese precedente";
+"calendar.next" = "Mese successivo";
+"calendar.settings" = "Impostazioni calendario";
+"calendar.jump" = "Vai alla data";
+"calendar.jumpTo" = "Data";
+"calendar.go" = "Vai";
+"calendar.search" = "Cerca eventi";
+"calendar.hideSidebar" = "Nascondi barra laterale";
+"calendar.showSidebar" = "Mostra barra laterale";
+"window.close" = "Chiudi finestra";
+"window.minimize" = "Contrai finestra";
+"display.menuBar" = "Mostra nella barra dei menu";
+"menu.show" = "Mostra calendario";
+"menu.hide" = "Nascondi calendario";
+"menu.today" = "Vai a oggi";
+"menu.quit" = "Esci da %@";
+"menu.display" = "Impostazioni di visualizzazione…";
+"menu.sources" = "Calendari e sincronizzazione…";
+"help.settings" = "Visualizzazione e sincronizzazione calendari ⇧⌘D";
+"help.sources" = "Calendari e sincronizzazione ⌘,";
+"help.today" = "Torna a oggi ⌘T";
+"help.search" = "Cerca eventi ⌘F";
+"help.new" = "Nuovo evento ⌘N";
+
+/* Display settings */
+"region.title" = "Paese o zona";
+"region.search" = "Cerca per nome o codice della zona";
+"region.empty" = "Nessun paese o area geografica corrispondente";
+"region.autoValue" = "Auto (%@)";
+"region.weekStart" = "Inizio settimana";
+"region.clock" = "Formato ora";
+"region.12" = "12 ore";
+"region.24" = "24 ore";
+"region.on" = "Sì";
+"region.off" = "No";
+"region.reset" = "Ripristina impostazioni regionali";
+"holidays.observed" = "Recupero";
+"holidays.title" = "Festività";
+"holidays.other" = "Festività di altre regioni";
+"holidays.follow" = "Segui la regione attuale (%@)";
+"holidays.pinned" = "Mostra sempre queste regioni";
+"holidays.unavailable" = "Nessun dato per %@ nel %@";
+"holidays.help" = "Festività dal 2021 al 2032 in base alla regione. Le festività e i giorni di lavoro compensativi della Cina continentale si impostano nella schermata precedente.";
+"display.language" = "Lingua";
+"language.system" = "Di sistema";
+"calendar.input" = "Calendario di inserimento";
+"calendar.primary" = "Calendario principale";
+"calendar.alternate" = "Calendario alternativo";
+"display.lunar" = "Calendario lunare cinese";
+"display.festivals" = "Festività e periodi solari cinesi";
+"display.schedule" = "Riposi e giorni di recupero";
+"display.dots" = "Indicatori degli eventi";
+"display.sidebar" = "Agenda laterale";
+
+/* Agenda and editor */
+"agenda.month" = "Agenda del mese";
+"agenda.day" = "Agenda del giorno";
+"agenda.add" = "Aggiungi evento";
+"agenda.allDay" = "Tutto il giorno";
+"agenda.ongoing" = "In corso";
+"event.readOnly" = "Sola lettura";
+"event.edit" = "Modifica evento";
+"event.new" = "Nuovo evento";
+"event.title" = "Titolo dell’evento";
+"event.saveTo" = "Salva in";
+"event.unavailable" = "Scegli un altro calendario";
+"event.start" = "Inizio";
+"event.end" = "Fine";
+"event.invalidEnd" = "L’ora di fine deve essere successiva all’ora di inizio.";
+"event.notes" = "Note";
+"event.checkSources" = "Calendario non disponibile. Controlla i calendari selezionati.";
+"event.delete" = "Elimina evento";
+"event.confirmLocal" = "Vuoi eliminare questo evento?";
+"event.confirmRemote" = "Vuoi eliminare questo evento dal calendario di sistema? Verrà eliminato anche dagli altri dispositivi sincronizzati.";
+"event.tag" = "Colore";
+"event.untitled" = "Senza titolo";
+"search.prompt" = "Cerca nei titoli o nelle note";
+"search.range" = "La ricerca in Calendario comprende il mese visualizzato, i 12 mesi precedenti e i 12 successivi.";
+"search.loading" = "Caricamento eventi…";
+"search.empty" = "Nessun evento trovato";
+
+/* Calendar sources */
+"sources.title" = "Calendari e sincronizzazione";
+"sources.refresh" = "Aggiorna";
+"sources.system" = "Calendari di sistema";
+"sources.confirm" = "Conferma l’accesso ai calendari";
+"sources.permissions" = "Apri le impostazioni privacy dei calendari";
+"sources.intro" = "Connettiti per scegliere i calendari iCloud e le iscrizioni ai calendari delle festività su questo Mac. Per leggere gli eventi è necessario l’accesso completo. Gli eventi locali esistenti non verranno caricati automaticamente.";
+"sources.connect" = "Connetti a Calendario";
+"sources.select" = "Seleziona i calendari da mostrare. Per sincronizzarli con iPhone, attiva Calendario di iCloud su entrambi i dispositivi con lo stesso Apple Account.";
+"sources.empty" = "Nessun calendario disponibile. Aggiungi un account nell’app Calendario sul Mac.";
+"sources.holidays" = "Festività";
+"sources.subscribed" = "Iscrizione · Sola lettura";
+"sources.default" = "Calendario di default";
+"sources.unavailable" = "Scegli un’altra origine";
+"sources.defaultHelp" = "Seleziona sopra un calendario iCloud modificabile per impostarlo come predefinito per i nuovi eventi.";
+"sources.subscriptions" = "Iscrizioni ai calendari delle festività";
+"sources.holidayPicker" = "Festività sotto le date (selezione multipla)";
+"sources.fallback" = "Iscrizione non disponibile";
+"sources.holidayHelp" = "I titoli appaiono sotto le date anziché nell’agenda. Nelle impostazioni di visualizzazione puoi attivare separatamente le festività del calendario a cui ti iscrivi e quelle cinesi.";
+"sources.instructions" = "In Calendario, scegli File → Nuova iscrizione a calendario oppure inserisci qui sotto un link webcal attendibile. Scegli iCloud come posizione, conferma l’iscrizione, poi torna qui e aggiorna.";
+"sources.open" = "Apri Calendario";
+"sources.subscribe" = "Iscriviti";
+"sources.openFailed" = "Impossibile aprire Calendario. Aggiungi manualmente l’iscrizione nell’app Calendario.";
+"sources.disconnect" = "Disconnetti";
+"sources.disconnectHelp" = "Verranno rimossi solo i calendari selezionati in questa app e i dati caricati in memoria. Le iscrizioni, i permessi e gli eventi di sistema resteranno invariati.";
+
+/* Errors */
+"error.storage" = "Errore di archiviazione degli eventi";
+"error.busy" = "Un’altra finestra sta salvando gli eventi. Riprova tra poco.";
+"error.conflict" = "L’evento è stato modificato o eliminato in un’altra finestra. Copia le modifiche prima di chiudere e riaprire Calendario Noce.";
+"error.consent" = "Conferma l’accesso ai calendari. La selezione dei calendari è stata mantenuta.";
+"error.denied" = "Consenti a Calendario Noce l’accesso completo in Impostazioni di Sistema → Privacy e sicurezza → Calendari.";
+"error.unavailable" = "Il calendario è in sola lettura o non è disponibile. Aggiorna l’elenco dei calendari.";
+"error.changed" = "L’evento è stato modificato o eliminato su un altro dispositivo. Chiudi l’editor, aggiorna e riprova.";
+"error.read" = "Impossibile leggere gli eventi. Il salvataggio è sospeso per proteggere il file originale.\n%@\n%@";
+"error.write" = "Impossibile salvare l’evento. %@";
+
+/* Date and event descriptions */
+"event.allDay" = "%@ tutto il giorno";
+"event.source" = "Sola lettura · %@";
+"events.one" = "%ld evento";
+"events.other" = "%ld eventi";
+"date.today" = "Oggi, %@";
+"date.separator" = ", ";
+
+/* Tag keys match the persisted values */
+"琥珀" = "Ambra";
+"苔绿" = "Verde muschio";
+"朱红" = "Vermiglio";
+"湖蓝" = "Blu lago";
+"梅紫" = "Prugna";
+
+/* Day annotations */
+"schedule.off" = "Giorno di riposo";
+"schedule.work" = "Giorno di recupero";
+"schedule.offBadge" = "Rip.";
+"schedule.workBadge" = "Lav.";
+"date.year" = "Anno";
+"date.month" = "Mese";
+"date.day" = "Giorno";
+"lunar.month" = "Mese %@";
+"lunar.leapMonth" = "Mese intercalare %@";
+"lunar.details" = "Calendario lunare · %@";
+"lunar.date" = "mese %@, giorno %@";
+"lunar.leapDate" = "mese intercalare %@, giorno %@";
+"lunar.short" = "%@/%@";
+"lunar.shortLeap" = "%@ bis";
+
+/* Built-in holidays. Keys also identify Chinese subscription titles. */
+"元旦" = "Capodanno";
+"情人节" = "San Valentino";
+"妇女节" = "Giornata internazionale della donna";
+"植树节" = "Festa degli alberi";
+"劳动节" = "Festa del lavoro";
+"青年节" = "Festa della gioventù";
+"儿童节" = "Festa dei bambini";
+"建党节" = "Anniversario della fondazione del PCC";
+"建军节" = "Festa dell’esercito";
+"教师节" = "Festa degli insegnanti";
+"国庆节" = "Festa nazionale cinese";
+"平安夜" = "Vigilia di Natale";
+"圣诞节" = "Natale";
+"春节" = "Capodanno cinese";
+"元宵节" = "Festa delle lanterne";
+"龙抬头" = "Festa del risveglio del drago";
+"端午节" = "Festa delle barche drago";
+"七夕" = "Festa di Qixi";
+"中元节" = "Festa dei fantasmi";
+"中秋节" = "Festa di metà autunno";
+"重阳节" = "Festa del doppio nove";
+"腊八节" = "Festa di Laba";
+"除夕" = "Vigilia del Capodanno cinese";
+"清明节" = "Festa di Qingming";
+
+/* Compact calendar captions */
+"short.元旦" = "Capodanno";
+"short.情人节" = "S. Valentino";
+"short.妇女节" = "Donne";
+"short.植树节" = "Alberi";
+"short.劳动节" = "Lavoro";
+"short.青年节" = "Gioventù";
+"short.儿童节" = "Bambini";
+"short.建党节" = "PCC";
+"short.建军节" = "Esercito";
+"short.教师节" = "Insegnanti";
+"short.国庆节" = "Festa naz.";
+"short.平安夜" = "Vigilia";
+"short.圣诞节" = "Natale";
+"short.春节" = "Anno cinese";
+"short.元宵节" = "Lanterne";
+"short.龙抬头" = "Longtaitou";
+"short.端午节" = "Duanwu";
+"short.七夕" = "Qixi";
+"short.中元节" = "Fantasmi";
+"short.中秋节" = "Zhongqiu";
+"short.重阳节" = "Chongyang";
+"short.腊八节" = "Laba";
+"short.除夕" = "Vigilia";
+"short.清明节" = "Qingming";
+
+/* Solar terms, ordered from the March equinox */
+"春分" = "Equinozio di primavera";
+"谷雨" = "Pioggia dei cereali";
+"立夏" = "Inizio dell’estate";
+"小满" = "Chicchi in formazione";
+"芒种" = "Grano in spiga";
+"夏至" = "Solstizio d’estate";
+"小暑" = "Caldo moderato";
+"大暑" = "Caldo intenso";
+"立秋" = "Inizio dell’autunno";
+"处暑" = "Fine del caldo";
+"白露" = "Rugiada bianca";
+"秋分" = "Equinozio d’autunno";
+"寒露" = "Rugiada fredda";
+"霜降" = "Prime gelate";
+"立冬" = "Inizio dell’inverno";
+"小雪" = "Neve leggera";
+"大雪" = "Neve intensa";
+"冬至" = "Solstizio d’inverno";
+"小寒" = "Freddo moderato";
+"大寒" = "Freddo intenso";
+"立春" = "Inizio della primavera";
+"雨水" = "Acqua piovana";
+"惊蛰" = "Risveglio degli insetti";

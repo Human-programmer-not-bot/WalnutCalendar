@@ -1,24 +1,27 @@
 import Foundation
 
 struct DayNotes {
-    enum Schedule: String { case rest = "休", work = "班" }
+    enum Schedule {
+        case rest, work
+        func badge(in strings: L10n) -> String {
+            strings.text(self == .rest ? "schedule.offBadge" : "schedule.workBadge")
+        }
+    }
 
     let lunar: String
-    let shortLunar: String
+    let shortAlternate: String
+    let alternateDate: String
     let festivals: [String]
     let schedule: Schedule?
 
-    var compactFestival: String {
+    let compactFestival: String
+    let details: String
+
+    private static func compactChinese(_ festivals: [String]) -> String {
         let label = festivals.count > 1
-            ? festivals.map { $0.hasSuffix("节") ? String($0.dropLast()) : $0 }.joined()
+            ? festivals.map { ($0.hasSuffix("节") || $0.hasSuffix("節")) ? String($0.dropLast()) : $0 }.joined()
             : festivals.first ?? ""
         return label.count > 4 ? String(label.prefix(3)) + "…" : label
-    }
-
-    var details: String {
-        var parts = (lunar.isEmpty ? [] : ["农历" + lunar]) + festivals
-        if let schedule { parts.append(schedule == .rest ? "放假" : "补班") }
-        return parts.joined(separator: " · ")
     }
 
     // Map the displayed civil day to noon in Beijing, regardless of the Mac's time zone.
@@ -33,12 +36,6 @@ struct DayNotes {
         return calendar
     }()
 
-    private static let months = ["正","二","三","四","五","六","七","八","九","十","冬","腊"]
-    private static let days = [
-        "初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
-        "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
-        "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"
-    ]
     private static let solarFestivals = [
         101: "元旦", 214: "情人节", 308: "妇女节", 312: "植树节", 501: "劳动节",
         504: "青年节", 601: "儿童节", 701: "建党节", 801: "建军节", 910: "教师节",
@@ -49,17 +46,55 @@ struct DayNotes {
         715: "中元节", 815: "中秋节", 909: "重阳节", 1208: "腊八节"
     ]
 
-    private static let workMarkers = ["调休补班", "调休上班", "补班", "上班", "调班", "（班）", "(班)", "[班]"]
-    private static let restMarkers = ["放假调休", "放假", "休假", "（休）", "(休)", "[休]"]
+    private static let festivalAliases: [String: Set<String>] = {
+        let translations = AppLanguage.allCases.filter { $0 != .system }.map(\.strings)
+        let keys = Set(Array(solarFestivals.values) + Array(lunarFestivals.values) + terms + ["除夕"])
+        var aliases: [String: Set<String>] = [:]
+        for key in keys {
+            aliases[key] = Set(translations.map { PublicHolidays.Holiday.key($0.text(key)) })
+        }
+        for (name, synonyms) in ["圣诞节": ["Christmas Day"], "春节": ["Chinese New Year", "Lunar New Year"],
+                                 "除夕": ["Chinese New Year's Eve"], "清明节": ["Tomb-Sweeping Day"]] {
+            aliases[name, default: []].formUnion(synonyms.map(PublicHolidays.Holiday.key))
+        }
+        return aliases
+    }()
+
+    // Parse only explicit workday labels. Free-form titles such as "不上班"
+    // and "员工休假安排" must survive the merge unchanged.
+    private static let markers: [(String, Schedule)] = [
+        ("调休补班", .work), ("調休補班", .work), ("调休上班", .work), ("調休上班", .work),
+        ("补班", .work), ("補班", .work), ("上班", .work), ("调班", .work), ("調班", .work),
+        ("放假调休", .rest), ("放假調休", .rest), ("放假", .rest), ("休假", .rest),
+        ("休", .rest), ("班", .work)
+    ]
     private static let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "·-—:："))
 
+    private static func subscription(_ title: String) -> (String, Schedule?) {
+        let label = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        for (marker, status) in markers {
+            if label == marker { return ("", status) }
+            for suffix in ["（" + marker + "）", "(" + marker + ")", "[" + marker + "]"] where label.hasSuffix(suffix) {
+                return (String(label.dropLast(suffix.count)).trimmingCharacters(in: separators), status)
+            }
+            if marker.count > 1 && label.hasSuffix(marker) {
+                let prefix = label.dropLast(marker.count)
+                if let end = prefix.unicodeScalars.last, separators.contains(end) || "节節日".unicodeScalars.contains(end) {
+                    return (String(prefix).trimmingCharacters(in: separators), status)
+                }
+            }
+        }
+        return (label, nil)
+    }
+
     init(_ date: Date, calendar: Calendar = .gregorian, subscribed: [String] = [],
-         display: CalendarDisplay = CalendarDisplay()) {
+         publicHolidays: PublicHolidays? = nil, display: DayAnnotations = DayAnnotations(), showSubscriptions: Bool = true,
+         strings: L10n = .system) {
         var civil = calendar.dateComponents([.year, .month, .day], from: date)
         let md = civil.month! * 100 + civil.day!
-        var dayType = display.schedule ? Self.schedule(year: civil.year!, md: md) : nil
+        let dayType = display.schedule ? Self.schedule(year: civil.year!, md: md) : nil
         var names: [String] = []
-        var monthName = "", dayName = ""
+        var fullLunar = "", compactLunar = "", lunarDay = ""
         if display.lunar || display.festivals {
             civil.hour = 12
             let noon = Self.china.date(from: civil)!
@@ -67,8 +102,10 @@ struct DayNotes {
             let month = parts.month!, day = parts.day!
             let leap = parts.isLeapMonth == true
             if display.lunar {
-                monthName = (leap ? "闰" : "") + Self.months[month - 1] + "月"
-                dayName = Self.days[day - 1]
+                let label = LunarDate(month: month, day: day, leap: leap, strings: strings)
+                lunarDay = label.day
+                fullLunar = label.full
+                compactLunar = label.short
             }
             if display.festivals {
                 if !leap, let festival = Self.lunarFestivals[month * 100 + day] {
@@ -79,46 +116,78 @@ struct DayNotes {
                     if next.month == 1, next.day == 1, next.isLeapMonth != true { names.append("除夕") }
                 }
                 if let festival = Self.solarFestivals[md] { names.append(festival) }
-                if (403...406).contains(md), Self.isQingming(noon) { names.append("清明节") }
+                if let term = Self.solarTerm(noon) { names.append(term) }
             }
         }
-        lunar = monthName + dayName
+        lunar = fullLunar
         // A subscription can supply newer dates. Only explicit labels change work status.
         var incoming: [String] = []
-        for title in subscribed where display.festivals || display.schedule {
-            var label = title.trimmingCharacters(in: .whitespacesAndNewlines)
-            if label == "班" || label == "休" {
-                dayType = label == "班" ? .work : .rest
-                continue
-            }
-            // Keep the festival name, but render its work status only through the badge.
-            for marker in Self.workMarkers where label.contains(marker) {
-                dayType = .work
-                label = label.replacingOccurrences(of: marker, with: "")
-            }
-            for marker in Self.restMarkers where label.contains(marker) {
-                dayType = .rest
-                label = label.replacingOccurrences(of: marker, with: "")
-            }
-            for empty in ["（）", "()", "[]"] where label.contains(empty) {
-                label = label.replacingOccurrences(of: empty, with: "")
-            }
-            label = label.trimmingCharacters(in: Self.separators)
-            if !label.isEmpty && !incoming.contains(label) { incoming.append(label) }
-        }
-        schedule = display.schedule ? dayType : nil
-        if !incoming.isEmpty {
-            names = incoming + names.filter { name in
-                !incoming.contains { $0.contains(name) || name.contains($0) }
+        var seen: Set<String> = []
+        var overrides: Set<Schedule> = []
+        for title in subscribed where showSubscriptions || display.schedule {
+            let (label, status) = Self.subscription(title)
+            if let status { overrides.insert(status) }
+            if showSubscriptions && !label.isEmpty && seen.insert(PublicHolidays.Holiday.key(label)).inserted {
+                incoming.append(label)
             }
         }
-        festivals = display.festivals ? names : []
-        shortLunar = dayName == "初一" && festivals.isEmpty ? monthName : dayName
+        // Two feeds can disagree. Never let EventKit's fetch order decide.
+        schedule = display.schedule && overrides.count == 1 ? overrides.first : dayType
+        let regional = (publicHolidays?.holidays(year: civil.year!, monthDay: md) ?? []).filter {
+            seen.isDisjoint(with: $0.aliases)
+        }
+        let supplied = incoming + regional.map(\.title)
+        for item in regional { seen.formUnion(item.aliases) }
+        let builtIn = names.filter { key in
+            seen.isEmpty || Self.festivalAliases[key]?.isDisjoint(with: seen) != false
+        }
+        let localNames = builtIn.map { strings.text($0) }
+        festivals = supplied + localNames
+        // Keep holiday labels legible. Full dates are available in the sidebar
+        // and in help, even if both calendars use the same month and day.
+        if display.lunar {
+            shortAlternate = festivals.isEmpty ? compactLunar : lunarDay
+            alternateDate = strings.text("lunar.details", fullLunar)
+        } else if let other = display.alternate {
+            let format = other.dateStyle
+            alternateDate = date.formatted(format.year().month(.wide).day())
+            if other.usesGregorianMonths && strings.locale.calendar.usesGregorianMonths {
+                shortAlternate = ""
+            } else {
+                shortAlternate = date.formatted(festivals.isEmpty ? format.month(.abbreviated).day() : format.day())
+            }
+        } else {
+            shortAlternate = ""
+            alternateDate = ""
+        }
+        let captions = incoming + regional.map { $0.caption(in: strings) } + builtIn.map { key in
+            if key != "清明节" && Self.terms.contains(key) { return strings.text(key) }
+            return strings.text("short." + key)
+        }
+        if strings.isChinese && captions.first?.first?.isASCII != true {
+            compactFestival = Self.compactChinese(captions)
+        } else {
+            compactFestival = captions.joined(separator: " / ")
+        }
+        var parts = alternateDate.isEmpty ? [] : [alternateDate]
+        parts += incoming
+        for item in regional {
+            let suffix = item.regions.isEmpty ? "" : " (\(item.regions.joined(separator: ", ")))"
+            parts.append(item.title + suffix)
+        }
+        parts += localNames
+        if let schedule { parts.append(strings.text(schedule == .rest ? "schedule.off" : "schedule.work")) }
+        details = parts.joined(separator: " · ")
     }
 
-    // Qingming begins when the Sun's apparent ecliptic longitude passes 15°.
-    // Compare successive midnights in UTC+8 using the low-order solar ephemeris.
-    private static func isQingming(_ noon: Date) -> Bool {
+    // Each 15° boundary is one solar term, starting at the March equinox.
+    // https://www.hko.gov.hk/en/gts/time/24solarterms.htm
+    private static let terms = [
+        "春分", "清明节", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑", "立秋", "处暑", "白露",
+        "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "惊蛰"
+    ]
+
+    private static func solarTerm(_ noon: Date) -> String? {
         func longitude(_ instant: Date) -> Double {
             let t = (instant.timeIntervalSince1970 / 86400 - 10957.5) / 36525
             let rad = Double.pi / 180
@@ -129,7 +198,9 @@ struct DayNotes {
             let apparent = mean + center - 0.00569 - 0.00478 * sin((125.04 - 1934.136 * t) * rad)
             return apparent - floor(apparent / 360) * 360
         }
-        return longitude(noon.addingTimeInterval(-43200)) <= 15 && longitude(noon.addingTimeInterval(43200)) > 15
+        let before = Int(longitude(noon.addingTimeInterval(-43200)) / 15)
+        let after = Int(longitude(noon.addingTimeInterval(43200)) / 15)
+        return before == after ? nil : terms[after % terms.count]
     }
 
     // State Council annual notices, linked in README. Never extrapolate makeup days.
